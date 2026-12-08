@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Artist Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
 /* ===== 자주 바꾸는 설정 ===== */
 :root {
@@ -23,7 +23,7 @@
 html, body { height: 100%; overflow: hidden; }
 body {
   color: #fff;
-  font-family: Jost, "Helvetica Neue", Arial, sans-serif;
+  font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
   font-weight: 300;
   background: #6f6258;
 }
@@ -158,15 +158,50 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .categories { gap: clamp(8px, 2.5vh, 24px); }
 .in-gallery .categories a { font-size: 0.95rem; }
 @media (max-width: 600px) { .categories a { font-size: 0.9rem; } .categories span { max-width: 100%; } }
+/* 제목도 카테고리와 같은 대문자 스타일 */
+.title, .gallery h2 { text-transform: uppercase; }
+/* 작품 상세 레이아웃: 왼쪽 큰 사진 + 오른쪽 디테일 3장 + 아래 설명 */
+.project { max-width: 1200px; margin: 0 auto; text-shadow: 0 1px 8px rgba(40, 25, 15, 0.5); }
+.layout {
+  display: grid; grid-template-columns: 4326fr 1607fr; grid-template-rows: repeat(3, auto);
+  column-gap: 1.12%; row-gap: clamp(3px, 0.9vw, 12px); /* 좁은 화면에서도 같은 배치 */
+}
+.layout img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.layout .main-shot { grid-column: 1; grid-row: 1 / 4; }
+.layout .detail { grid-column: 2; }
+.info { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 64px; margin-bottom: 24px; line-height: 1.7; }
+.info h3 { font-weight: 400; font-size: 1.6rem; letter-spacing: 0.05em; }
+.info h4 { font-weight: 400; letter-spacing: 0.1em; margin-bottom: 4px; }
+.info ul { list-style: none; }
+/* PC: 설명과 작품이 한 화면에 들어오게 */
+@media (min-width: 900px) {
+  .gallery h2 { margin: 6px 0 16px; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .info { margin-bottom: 18px; line-height: 1.55; font-size: 0.95rem; }
+  .info ul { display: grid; grid-template-columns: auto auto; column-gap: 32px; }
+  .project { max-width: min(1200px, max(560px, calc((100vh - 270px) * 1.9))); margin: 0; }
+}
+/* ===== ABOUT ME / PORTFOLIO: 속이 빈 외곽선 글자, 올리면 흰색으로 채움 ===== */
+.title { font-size: clamp(1.7rem, 4.4vw, 3.8rem); text-shadow: none; }
+.outline { display: block; overflow: visible; filter: drop-shadow(0 1px 8px rgba(40, 25, 15, 0.6)); }
+.outline path {
+  fill: rgba(0, 0, 0, 0); stroke: #fff; stroke-width: 1.8px; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; pointer-events: all;
+  transition: fill 450ms ease;
+}
+/* 패널이 열린 뒤에는 다시 외곽선, 커서를 올릴 때만 채움 */
+.title:focus-visible path, .title:active path { fill: #fff; }
+@media (hover: hover) and (pointer: fine) { .title:hover path { fill: #fff; } }
+@media (max-width: 600px) { .title { font-size: 1.25rem; } .outline path { stroke-width: 1.2px; } }
+@media (max-width: 360px) { .title { font-size: 1.1rem; } }
 </style>
 </head>
 <body>
   <div class="background" aria-hidden="true"></div>
 
   <main id="stage">
-    <button class="title" id="about-title" data-section="about" aria-expanded="false" aria-controls="about-panel"><span>About Me</span></button>
+    <button class="title" id="about-title" data-section="about" aria-expanded="false" aria-controls="about-panel" aria-label="About Me"><span><svg class="outline" viewBox="-30 -30 5789 769" style="width:5.789em;height:0.769em" aria-hidden="true" focusable="false"><path d="M11 709H194L238 585H501L544 709H731L459 0H286ZM453 443H288L371 206L453 443ZM875 709H1190Q1264 709 1318 682Q1373 655 1403 608Q1433 562 1433 502Q1433 421 1379 368Q1357 346 1327 331Q1348 320 1364 304Q1412 258 1412 187Q1412 134 1386 92Q1360 50 1312 25Q1263 0 1197 0H875ZM1051 406H1165Q1193 406 1214 416Q1234 427 1245 446Q1256 466 1256 491Q1256 529 1232 552Q1207 576 1165 576H1051V406ZM1051 133H1154Q1189 133 1212 150Q1234 168 1234 205Q1234 242 1212 260Q1189 277 1154 277H1051V133ZM1940 722Q2021 722 2090 694Q2158 667 2209 616Q2260 566 2288 499Q2317 432 2317 354Q2317 276 2288 209Q2260 142 2209 92Q2158 42 2089 14Q2020 -13 1938 -13Q1856 -13 1787 14Q1718 42 1667 92Q1616 142 1588 208Q1559 275 1559 353Q1559 431 1588 498Q1617 566 1668 616Q1720 666 1789 694Q1858 722 1940 722ZM1938 562Q1893 562 1857 548Q1821 533 1795 506Q1769 478 1756 440Q1742 401 1742 353Q1742 291 1766 244Q1790 197 1834 172Q1878 146 1938 146Q1983 146 2019 161Q2055 176 2081 204Q2107 231 2120 269Q2134 307 2134 353Q2134 416 2110 463Q2086 510 2042 536Q1998 562 1938 562ZM2769 720Q2860 720 2928 682Q2995 645 3033 578Q3071 512 3071 427V0H2891V440Q2891 478 2875 505Q2859 532 2832 546Q2805 561 2769 561Q2734 561 2706 546Q2677 532 2660 504Q2644 477 2644 439V0H2466V426Q2466 511 2504 578Q2542 645 2610 682Q2679 720 2769 720ZM3427 709H3606V154H3823V0H3210V154H3427ZM4229 709H4407V346L4541 549H4657L4792 346V709H4969V0H4840L4599 365L4358 0H4229ZM5165 709H5691V558H5344V421H5655V274H5344V151H5685V0H5165Z"/></svg></span></button>
     <div class="divider" aria-hidden="true"></div>
-    <button class="title" id="portfolio-title" data-section="portfolio" aria-expanded="false" aria-controls="portfolio-panel"><span>Portfolio</span></button>
+    <button class="title" id="portfolio-title" data-section="portfolio" aria-expanded="false" aria-controls="portfolio-panel" aria-label="Portfolio"><span><svg class="outline" viewBox="-30 -30 6482 769" style="width:6.482em;height:0.769em" aria-hidden="true" focusable="false"><path d="M63 709H242V455H376Q444 455 499 428Q554 401 586 350Q618 298 618 228Q618 156 586 106Q554 55 499 28Q444 0 376 0H63ZM242 133H345Q371 133 392 144Q414 154 427 176Q440 197 440 228Q440 259 427 280Q414 301 392 312Q371 322 345 322H242V133ZM1118 722Q1199 722 1268 694Q1336 667 1387 616Q1438 566 1466 499Q1495 432 1495 354Q1495 276 1466 209Q1438 142 1387 92Q1336 42 1267 14Q1198 -13 1116 -13Q1034 -13 965 14Q896 42 845 92Q794 142 766 208Q737 275 737 353Q737 431 766 498Q795 566 846 616Q898 666 967 694Q1036 722 1118 722ZM1116 562Q1071 562 1035 548Q999 533 973 506Q947 478 934 440Q920 401 920 353Q920 291 944 244Q968 197 1012 172Q1056 146 1116 146Q1161 146 1197 161Q1233 176 1259 204Q1285 231 1298 269Q1312 307 1312 353Q1312 416 1288 463Q1264 510 1220 536Q1176 562 1116 562ZM1655 709H1834V422H1845L2039 709H2246L2029 413Q2057 407 2081 396Q2137 369 2168 322Q2200 274 2200 211Q2200 148 2169 101Q2138 54 2084 27Q2029 0 1957 0H1655ZM1834 133H1932Q1976 133 2000 156Q2023 178 2023 214Q2023 251 2000 272Q1976 294 1932 294H1834V133ZM2560 709H2739V154H2956V0H2343V154H2560ZM3107 709H3286V444H3600V293H3286V151H3616V0H3107ZM4124 722Q4205 722 4274 694Q4342 667 4393 616Q4444 566 4472 499Q4501 432 4501 354Q4501 276 4472 209Q4444 142 4393 92Q4342 42 4273 14Q4204 -13 4122 -13Q4040 -13 3971 14Q3902 42 3851 92Q3800 142 3772 208Q3743 275 3743 353Q3743 431 3772 498Q3801 566 3852 616Q3904 666 3973 694Q4042 722 4124 722ZM4122 562Q4077 562 4041 548Q4005 533 3979 506Q3953 478 3940 440Q3926 401 3926 353Q3926 291 3950 244Q3974 197 4018 172Q4062 146 4122 146Q4167 146 4203 161Q4239 176 4265 204Q4291 231 4304 269Q4318 307 4318 353Q4318 416 4294 463Q4270 510 4226 536Q4182 562 4122 562ZM4661 709H5145V555H4840V0H4661ZM5298 709H5477V0H5298ZM6018 722Q6099 722 6168 694Q6236 667 6287 616Q6338 566 6366 499Q6395 432 6395 354Q6395 276 6366 209Q6338 142 6287 92Q6236 42 6167 14Q6098 -13 6016 -13Q5934 -13 5865 14Q5796 42 5745 92Q5694 142 5666 208Q5637 275 5637 353Q5637 431 5666 498Q5695 566 5746 616Q5798 666 5867 694Q5936 722 6018 722ZM6016 562Q5971 562 5935 548Q5899 533 5873 506Q5847 478 5834 440Q5820 401 5820 353Q5820 291 5844 244Q5868 197 5912 172Q5956 146 6016 146Q6061 146 6097 161Q6133 176 6159 204Q6185 231 6198 269Q6212 307 6212 353Q6212 416 6188 463Q6164 510 6120 536Q6076 562 6016 562Z"/></svg></span></button>
 
     <!-- ABOUT ME 패널: 사진과 소개글을 여기서 바꾸세요 -->
     <section class="panel" id="about-panel" aria-label="About Me" inert>
@@ -287,7 +322,20 @@ const WORKS = {
   'PROCEDURE OF PROCESS': empty(),
   'THE ACT OF SELF': empty(),
   'ITERATIONS': empty(),
-  'THE NON-SELF': empty(),
+  'THE NON-SELF': {
+    title: 'Alter Ego',
+    size: 'N/A',
+    materials: [
+      'Coloured pencil on watercolour paper',
+      'Personal accessories',
+      'Hair accessories and cosmetics',
+      'Headphones and electronic accessories',
+      'Food packaging',
+      'Scarves and clothing',
+    ],
+    // 첫 번째는 왼쪽 큰 사진, 나머지 3개는 오른쪽 디테일 (위에서 아래 순서)
+    images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
+  },
   'INTERPRETIVE INTENTIONS': empty(),
   'NEW MATERIALISM': empty(),
 };
@@ -381,10 +429,41 @@ function open(name) {
   timer = setTimeout(() => { opened = true; render(); }, ENLARGE_TIME); // 2단계: 이동 + 패널
 }
 
+function make(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+function buildProject(project) {
+  const layout = make('div', '', 'layout');
+  project.images.forEach((src, i) => {
+    const img = make('img', '', i === 0 ? 'main-shot' : 'detail');
+    img.src = src;
+    img.alt = i === 0 ? project.title : `${project.title}, detail ${i}`;
+    layout.append(img);
+  });
+  const info = make('div', '', 'info');
+  const heading = make('div');
+  heading.append(make('h3', project.title), make('p', `Size: ${project.size}`));
+  const materials = make('div');
+  const list = make('ul');
+  list.append(...project.materials.map((m) => make('li', m)));
+  materials.append(make('h4', 'Materials'), list);
+  info.append(heading, materials);
+  return [info, layout];
+}
+
 function showGallery(name) {
   category = name;
   document.getElementById('gallery-title').textContent = name;
-  document.getElementById('works').replaceChildren(...(WORKS[name] || []).map((work) => {
+  const box = document.getElementById('works');
+  const entry = WORKS[name] || [];
+  const isProject = !Array.isArray(entry); // 큰 사진 + 디테일 + 설명 형식
+  box.className = isProject ? 'project' : 'works';
+  if (isProject) box.replaceChildren(...buildProject(entry));
+  else box.replaceChildren(...entry.map((work) => {
     const figure = document.createElement('figure');
     const picture = document.createElement(work.src ? 'img' : 'div');
     if (work.src) { picture.src = work.src; picture.alt = work.title; picture.loading = 'lazy'; }
