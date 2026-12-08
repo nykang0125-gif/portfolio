@@ -153,6 +153,11 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 /* 세로 그림은 얼굴과 꽃이 보이게 위치 조정 (0%는 맨 위, 100%는 맨 아래) */
 .slide[src$="flower-girl.jpg"] { object-position: center 25%; }
 .slide.slide[src$="flower-girl.jpg"] { filter: brightness(0.85); } /* 이 그림의 밝기 */
+/* 긴 카테고리 이름 6개에 맞춘 크기 */
+.categories a { font-size: clamp(1rem, 1.6vw, 1.4rem); line-height: 1.35; }
+.categories { gap: clamp(8px, 2.5vh, 24px); }
+.in-gallery .categories a { font-size: 0.95rem; }
+@media (max-width: 600px) { .categories a { font-size: 0.9rem; } .categories span { max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -167,7 +172,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
     <section class="panel" id="about-panel" aria-label="About Me" inert>
       <div class="sheet">
         <div class="content about">
-          <img src="images/portrait.svg" alt="Portrait of the artist">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuMTgiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIzNzYiIGhlaWdodD0iNDc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNyIvPjx0ZXh0IHg9IjIwMCIgeT0iMjU1IiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+WW91ciBwb3J0cmFpdDwvdGV4dD48L3N2Zz4K" alt="Portrait of the artist">
           <p>Hello, I’m [Your Name]. I’m an artist working across illustration, animation and mixed media. Replace this text with a short introduction about yourself and your work.</p>
         </div>
       </div>
@@ -177,10 +182,12 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
     <nav class="panel" id="portfolio-panel" aria-label="Portfolio categories" inert>
       <div class="sheet">
         <ul class="content categories">
-          <li><a href="#"><span>Illustration</span></a></li>
-          <li><a href="#"><span>Animation</span></a></li>
-          <li><a href="#"><span>Mixed Media</span></a></li>
-          <li><a href="#"><span>Experimental Art</span></a></li>
+          <li><a href="#"><span>PROCEDURE OF PROCESS</span></a></li>
+          <li><a href="#"><span>THE ACT OF SELF</span></a></li>
+          <li><a href="#"><span>ITERATIONS</span></a></li>
+          <li><a href="#"><span>THE NON-SELF</span></a></li>
+          <li><a href="#"><span>INTERPRETIVE INTENTIONS</span></a></li>
+          <li><a href="#"><span>NEW MATERIALISM</span></a></li>
         </ul>
       </div>
     </nav>
@@ -277,10 +284,12 @@ const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까
 const empty = () => [1, 2, 3, 4, 5, 6].map((n) => ({ src: '', title: `Work ${n}` }));
 
 const WORKS = {
-  'Illustration': empty(),
-  'Animation': empty(),
-  'Mixed Media': empty(),
-  'Experimental Art': empty(),
+  'PROCEDURE OF PROCESS': empty(),
+  'THE ACT OF SELF': empty(),
+  'ITERATIONS': empty(),
+  'THE NON-SELF': empty(),
+  'INTERPRETIVE INTENTIONS': empty(),
+  'NEW MATERIALISM': empty(),
 };
 </script>
   <script>
@@ -326,7 +335,7 @@ function layout() {
     s.title.style.transform = `translate(${x - w / 2}px, -50%)`;
     // 갤러리가 열리면 제목은 왼쪽 밖으로, 메뉴는 왼쪽 끝으로 (모바일은 화면 밖으로)
     if (name === 'portfolio') {
-      const menuW = mobile ? 0 : 180;
+      const menuW = mobile ? 0 : 270;
       gallery.style.left = `${menuW}px`;
       if (category) {
         s.title.style.transform = `translate(${-w - 80}px, -50%)`;
@@ -429,4 +438,3 @@ snap();
 </script>
 </body>
 </html>
-
