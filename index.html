@@ -1,3 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Artist Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+/* ===== 자주 바꾸는 설정 ===== */
+:root {
+  --bg-image: url("images/background-wide.jpg"); /* 배경 사진 */
+  --bg-position: center;
+  --media-brightness: 0.7;                   /* 추가한 사진·영상 밝기 (작을수록 어두움) */
+  --bg-shade: 0.12;                          /* 배경 어둡기 0~1 (흰 글씨 가독성) */
+  --panel-color: rgba(172, 144, 112, 0.58);  /* 반투명 베이지 */
+  --title-size: clamp(1.25rem, 3.2vw, 2.75rem);
+  --duration: 900ms;
+  --ease: cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  color: #fff;
+  font-family: Jost, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300;
+  background: #6f6258;
+}
+.background {
+  position: fixed; inset: 0; z-index: 0;
+  background: var(--bg-image) var(--bg-position) / cover no-repeat;
+}
+.background::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: rgba(35, 25, 18, var(--bg-shade));
+}
+.slide {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--bg-position);
+  opacity: 0; transition: opacity 1500ms ease;
+}
+.slide.is-visible { opacity: 1; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* 제목: 버튼은 이동, 안쪽 span은 확대 */
+.title {
+  position: absolute; left: 0; top: 50%; z-index: 2;
+  padding: 16px 4px;
+  font-size: var(--title-size);
+  letter-spacing: 0.06em; white-space: nowrap;
+  text-shadow: 0 1px 14px rgba(40, 25, 15, 0.65);
+  transition: transform var(--duration) var(--ease), opacity 600ms ease, visibility 0s;
+}
+.title span, .categories span {
+  display: inline-block;
+  transition: transform 450ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.title.is-picked span { transform: scale(1.18); }
+.title.is-gone {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--duration) var(--ease), opacity 600ms ease, visibility 0s 600ms;
+}
+
+.divider {
+  position: absolute; left: 50%; top: 50%;
+  width: 1px; height: clamp(56px, 10vh, 100px);
+  background: rgba(255, 255, 255, 0.75);
+  transform: translate(-50%, -50%);
+  transition: opacity 500ms ease;
+}
+.has-selection .divider { opacity: 0; }
+
+/* 패널: 항상 전체 높이, 가로로만 슬라이드 */
+.panel {
+  position: absolute; top: 0; left: 0;
+  height: 100vh; height: 100dvh;
+  overflow: hidden; visibility: hidden;
+  transition: transform var(--duration) var(--ease), visibility 0s var(--duration);
+}
+.sheet {
+  width: 100%; height: 100%;
+  background: var(--panel-color);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  overflow-y: auto;
+  transition: transform var(--duration) var(--ease);
+}
+#portfolio-panel .sheet { transform: translateX(-101%); } /* 왼쪽 → 오른쪽 */
+#about-panel .sheet     { transform: translateX(101%); }  /* 오른쪽 → 왼쪽 */
+.panel.is-open { visibility: visible; transition: transform var(--duration) var(--ease), width var(--duration) var(--ease), visibility 0s; }
+.panel.is-open .sheet { transform: translateX(0) !important; }
+
+.content {
+  min-height: 100%;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: clamp(20px, 4vh, 36px);
+  padding: 72px clamp(16px, 3vw, 48px);
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(40, 25, 15, 0.55);
+}
+.categories { list-style: none; }
+.categories a {
+  display: block; padding: 10px 0;
+  color: #fff; text-decoration: none;
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem); letter-spacing: 0.05em;
+}
+.about img { width: min(70%, 260px); max-height: 45vh; aspect-ratio: 4 / 5; object-fit: cover; }
+.about p { max-width: 34ch; line-height: 1.7; font-size: clamp(0.95rem, 1.2vw, 1.1rem); }
+
+/* 갤러리: 오른쪽에서 왼쪽으로 들어옴 */
+.gallery {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
+  overflow-y: auto; visibility: hidden;
+  padding: 24px clamp(16px, 4vw, 56px) 48px;
+  background: rgba(112, 91, 70, 0.72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transform: translateX(101%);
+  transition: transform var(--duration) var(--ease), visibility 0s var(--duration);
+}
+.gallery.is-open { visibility: visible; transform: translateX(0); transition: transform var(--duration) var(--ease), visibility 0s; }
+.gallery header { display: flex; justify-content: space-between; }
+.gallery header button { padding: 8px 0; letter-spacing: 0.1em; }
+.gallery h2 { font-weight: 300; font-size: var(--title-size); letter-spacing: 0.06em; margin: 20px 0 28px; }
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 28px; }
+.works img, .works .placeholder { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.works .placeholder { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
+.works figcaption { margin-top: 10px; letter-spacing: 0.05em; }
+.categories a.is-current span { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+
+button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+
+/* 마우스가 있는 기기에서만 hover 확대 */
+@media (hover: hover) and (pointer: fine) {
+  .title:not(.is-picked):hover span, .categories a:hover span { transform: scale(1.18); }
+}
+/* 터치 기기: 누르는 동안 확대 */
+.categories a:active span, .categories a:focus-visible span { transform: scale(1.18); }
+
+@media (max-width: 600px) {
+  :root { --title-size: 1.2rem; }
+  .categories a { font-size: 1.1rem; }
+  .content { padding-inline: 14px; }
+}
+.no-anim * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+.in-gallery #portfolio-panel .content { padding-inline: 12px; }
+.in-gallery .categories a { font-size: 1.05rem; white-space: nowrap; }
+.in-gallery #portfolio-panel .content { align-items: flex-start; text-align: left; padding-inline: 14px 8px; }
+.in-gallery .categories span { transform-origin: left center; }
+/* 첫 그림 배경은 그대로, 추가한 사진·영상만 어둡게 */
+.slide:not([src$="background-wide.jpg"]) { filter: brightness(var(--media-brightness)); }
+/* 세로 그림은 얼굴과 꽃이 보이게 위치 조정 (0%는 맨 위, 100%는 맨 아래) */
+.slide[src$="flower-girl.jpg"] { object-position: center 25%; }
+.slide.slide[src$="flower-girl.jpg"] { filter: brightness(0.85); } /* 이 그림의 밝기 */
+</style>
+</head>
+<body>
+  <div class="background" aria-hidden="true"></div>
+
+  <main id="stage">
+    <button class="title" id="about-title" data-section="about" aria-expanded="false" aria-controls="about-panel"><span>About Me</span></button>
+    <div class="divider" aria-hidden="true"></div>
+    <button class="title" id="portfolio-title" data-section="portfolio" aria-expanded="false" aria-controls="portfolio-panel"><span>Portfolio</span></button>
+
+    <!-- ABOUT ME 패널: 사진과 소개글을 여기서 바꾸세요 -->
+    <section class="panel" id="about-panel" aria-label="About Me" inert>
+      <div class="sheet">
+        <div class="content about">
+          <img src="images/portrait.svg" alt="Portrait of the artist">
+          <p>Hello, I’m [Your Name]. I’m an artist working across illustration, animation and mixed media. Replace this text with a short introduction about yourself and your work.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO 패널: 카테고리 이름은 works.js의 이름과 같아야 합니다 -->
+    <nav class="panel" id="portfolio-panel" aria-label="Portfolio categories" inert>
+      <div class="sheet">
+        <ul class="content categories">
+          <li><a href="#"><span>Illustration</span></a></li>
+          <li><a href="#"><span>Animation</span></a></li>
+          <li><a href="#"><span>Mixed Media</span></a></li>
+          <li><a href="#"><span>Experimental Art</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- 작품 갤러리: 내용은 works.js에서 바꾸세요 -->
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title" inert>
+      <header>
+        <button id="gallery-back">← Back</button>
+      </header>
+      <h2 id="gallery-title"></h2>
+      <div class="works" id="works"></div>
+    </section>
+  </main>
+
+  <script>
 // ===== 배경 목록: 위에서부터 차례로 나오고 처음으로 돌아갑니다 =====
 // 파일을 images 폴더에 넣고 한 줄씩 추가하세요. 사진(jpg, png, gif)과 영상(mp4, webm) 모두 됩니다.
 // 예)
@@ -11,7 +209,81 @@ const BACKGROUNDS = [
 ];
 
 const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
-file:///Users/nayeongkang/Downloads/portfolio-website%20(1)%202/index.html
+</script>
+  <script>
+// 배경 사진과 영상을 부드럽게 번갈아 보여주기 (보통 고칠 필요 없음)
+(() => {
+  const box = document.querySelector('.background');
+  const list = [...BACKGROUNDS];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+  let current = null;
+
+  function show() {
+    if (!list.length) return;
+    const src = list[index % list.length];
+    const isVideo = /\.(mp4|webm|mov)$/i.test(src);
+    const el = document.createElement(isVideo ? 'video' : 'img');
+    el.className = 'slide';
+    let timer;
+    let done = false;
+    const next = () => {
+      if (done || list.length < 2 || still) return;
+      done = true;
+      clearTimeout(timer);
+      index = (index + 1) % list.length;
+      show();
+    };
+    const reveal = () => {
+      const old = current;
+      current = el;
+      el.classList.add('is-visible');
+      if (old) setTimeout(() => { old.remove(); }, 1600);
+      if (!isVideo) timer = setTimeout(next, PHOTO_SECONDS * 1000);
+    };
+    // 열 수 없는 파일은 목록에서 빼고 다음으로
+    el.addEventListener('error', () => {
+      clearTimeout(timer);
+      el.remove();
+      list.splice(list.indexOf(src), 1);
+      if (list.length) { index %= list.length; show(); }
+    });
+    if (isVideo) {
+      el.muted = true;       // 자동 재생은 소리 없이만 가능
+      el.playsInline = true;
+      el.loop = list.length === 1;
+      el.addEventListener('loadeddata', () => {
+        reveal();
+        // 자동 재생이 막히면 사진처럼 잠시 보여주고 넘어감
+        el.play().catch(() => { timer = setTimeout(next, PHOTO_SECONDS * 1000); });
+      }, { once: true });
+      el.addEventListener('ended', next);
+    } else {
+      el.alt = '';
+      el.addEventListener('load', reveal, { once: true });
+    }
+    el.src = src;
+    box.append(el);
+  }
+  show();
+})();
+</script>
+  <script>
+// ===== 내 작품 목록: 여기만 고치면 갤러리에 반영됩니다 =====
+// 1) 작품 사진을 images 폴더에 넣고
+// 2) src에 파일 경로, title에 작품 제목을 적으세요.
+//    예) { src: 'images/flower.jpg', title: 'Flower' },
+// src가 비어 있으면 임시 칸이 보입니다. 줄을 추가하면 작품이 늘어납니다.
+const empty = () => [1, 2, 3, 4, 5, 6].map((n) => ({ src: '', title: `Work ${n}` }));
+
+const WORKS = {
+  'Illustration': empty(),
+  'Animation': empty(),
+  'Mixed Media': empty(),
+  'Experimental Art': empty(),
+};
+</script>
+  <script>
 const ENLARGE_TIME = 450; // 제목이 커진 뒤 움직이기 시작할 때까지(ms)
 
 const stage = document.getElementById('stage');
@@ -154,73 +426,7 @@ function snap() {
 window.addEventListener('resize', snap);
 document.fonts.ready.then(snap);
 snap();
-    // 배경 사진과 영상을 부드럽게 번갈아 보여주기 (보통 고칠 필요 없음)
-(() => {
-  const box = document.querySelector('.background');
-  const list = [...BACKGROUNDS];
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0;
-  let current = null;
+</script>
+</body>
+</html>
 
-  function show() {
-    if (!list.length) return;
-    const src = list[index % list.length];
-    const isVideo = /\.(mp4|webm|mov)$/i.test(src);
-    const el = document.createElement(isVideo ? 'video' : 'img');
-    el.className = 'slide';
-    let timer;
-    let done = false;
-    const next = () => {
-      if (done || list.length < 2 || still) return;
-      done = true;
-      clearTimeout(timer);
-      index = (index + 1) % list.length;
-      show();
-    };
-    const reveal = () => {
-      const old = current;
-      current = el;
-      el.classList.add('is-visible');
-      if (old) setTimeout(() => { old.remove(); }, 1600);
-      if (!isVideo) timer = setTimeout(next, PHOTO_SECONDS * 1000);
-    };
-    // 열 수 없는 파일은 목록에서 빼고 다음으로
-    el.addEventListener('error', () => {
-      clearTimeout(timer);
-      el.remove();
-      list.splice(list.indexOf(src), 1);
-      if (list.length) { index %= list.length; show(); }
-    });
-    if (isVideo) {
-      el.muted = true;       // 자동 재생은 소리 없이만 가능
-      el.playsInline = true;
-      el.loop = list.length === 1;
-      el.addEventListener('loadeddata', () => {
-        reveal();
-        // 자동 재생이 막히면 사진처럼 잠시 보여주고 넘어감
-        el.play().catch(() => { timer = setTimeout(next, PHOTO_SECONDS * 1000); });
-      }, { once: true });
-      el.addEventListener('ended', next);
-    } else {
-      el.alt = '';
-      el.addEventListener('load', reveal, { once: true });
-    }
-    el.src = src;
-    box.append(el);
-  }
-  show();
-})();
-        file:///Users/nayeongkang/Downloads/portfolio-website%20(1)%202/style.css
-        // ===== 내 작품 목록: 여기만 고치면 갤러리에 반영됩니다 =====
-// 1) 작품 사진을 images 폴더에 넣고
-// 2) src에 파일 경로, title에 작품 제목을 적으세요.
-//    예) { src: 'images/flower.jpg', title: 'Flower' },
-// src가 비어 있으면 임시 칸이 보입니다. 줄을 추가하면 작품이 늘어납니다.
-const empty = () => [1, 2, 3, 4, 5, 6].map((n) => ({ src: '', title: `Work ${n}` }));
-
-const WORKS = {
-  'Illustration': empty(),
-  'Animation': empty(),
-  'Mixed Media': empty(),
-  'Experimental Art': empty(),
-};
