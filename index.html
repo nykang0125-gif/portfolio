@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Artist Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Outfit:wght@800&display=swap" rel="stylesheet">
   <style>
 /* ===== 자주 바꾸는 설정 ===== */
 :root {
@@ -169,16 +169,22 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .layout img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .layout .main-shot { grid-column: 1; grid-row: 1 / 4; }
 .layout .detail { grid-column: 2; }
-.info { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 64px; margin-bottom: 24px; line-height: 1.7; }
-.info h3 { font-weight: 400; font-size: 1.6rem; letter-spacing: 0.05em; }
-.info h4 { font-weight: 400; letter-spacing: 0.1em; margin-bottom: 4px; }
-.info ul { list-style: none; }
-/* PC: 설명과 작품이 한 화면에 들어오게 */
+/* 설명: 큰 제목 → 연도 → 크기 → 재료, 모두 세로로 */
+.info { margin-bottom: 14px; line-height: 1.45; font-size: 0.72rem; letter-spacing: 0.02em; } /* 설명 글씨 크기 */
+.info h3 { font-weight: 300; font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.2; letter-spacing: 0.04em; margin-bottom: 4px; /* 작품 제목 크기 */ }
+.info ul { list-style: none; margin-top: 8px; }
+/* 카테고리 이름은 왼쪽 메뉴에 밑줄로 보이므로 화면에서는 숨김 (모바일은 메뉴가 없어 작게 표시) */
+.gallery h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gallery header { margin-bottom: 8px; }
+.gallery header button { font-size: 0.85rem; }
+.gallery { padding-top: 14px; }
+@media (max-width: 600px) {
+  .gallery h2 { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: 0.85rem; margin: 4px 0 14px; }
+}
+.layout .placeholder { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
+.layout .detail.placeholder { aspect-ratio: 8 / 5; }
 @media (min-width: 900px) {
-  .gallery h2 { margin: 6px 0 16px; font-size: clamp(1.4rem, 2.4vw, 2rem); }
-  .info { margin-bottom: 18px; line-height: 1.55; font-size: 0.95rem; }
-  .info ul { display: grid; grid-template-columns: auto auto; column-gap: 32px; }
-  .project { max-width: min(1200px, max(560px, calc((100vh - 270px) * 1.9))); margin: 0; }
+  .project { max-width: min(1200px, max(650px, calc((100vh - 230px) * 1.9))); margin: 0; }
 }
 /* ===== ABOUT ME / PORTFOLIO: 속이 빈 외곽선 글자, 올리면 흰색으로 채움 ===== */
 .title { font-size: clamp(1.7rem, 4.4vw, 3.8rem); text-shadow: none; }
@@ -193,10 +199,38 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 @media (hover: hover) and (pointer: fine) { .title:hover path { fill: #fff; } }
 @media (max-width: 600px) { .title { font-size: 1.25rem; } .outline path { stroke-width: 1.2px; } }
 @media (max-width: 360px) { .title { font-size: 1.1rem; } }
+/* 열린 화면의 제목: 올리면 채워지면서 한 번 더 커짐 */
+@media (hover: hover) and (pointer: fine) { .title.is-picked:hover span { transform: scale(1.34); } }
+.title.is-picked:active span, .title.is-picked:focus-visible span { transform: scale(1.34); }
+/* 작품 설명: 왼쪽 메뉴(THE NON-SELF)와 같은 글씨 모양 (대문자 + 같은 자간) */
+.info { text-transform: uppercase; font-weight: 300; font-size: 0.65rem; letter-spacing: 0.05em; line-height: 1.55; } /* 설명 글씨 크기 */
+.info h3 { font-weight: 300; font-size: 1.05rem; letter-spacing: 0.05em; } /* 작품 제목 크기 */
+/* 작품 설명 형식: 제목(ABOUT ME / PORTFOLIO 폰트) → 연도 · 크기 → 재료(타자기 글씨) */
+.info { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; text-transform: none; font-size: 0.75rem; letter-spacing: 0.02em; line-height: 1.5; margin-bottom: 18px; }
+.info h3 { font-family: Outfit, Manrope, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 1.6rem; letter-spacing: 0.06em; margin-bottom: 6px; } /* 작품 제목 크기 */
+.info .meta { white-space: pre-wrap; }
+.info ul { margin-top: 14px; text-transform: lowercase; }
+.info li { margin-bottom: 3px; }
+.info { font-family: Manrope, "Helvetica Neue", Arial, sans-serif; } /* 날짜·크기·재료 폰트 */
+/* 재료: 첫 글자 대문자, 앞에 작은 점 */
+.info ul { text-transform: none; }
+.info li { padding-left: 1em; text-indent: -1em; }
+.info li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; font-weight: 800; }
+/* 작품 제목: 속이 빈 외곽선 글자 (index.html의 outline-text 필터 사용) */
+.info h3 { width: fit-content; max-width: 100%; color: #fff; text-shadow: none; font-size: 2rem; filter: url(#outline-text) drop-shadow(0 1px 6px rgba(40, 25, 15, 0.6)); }
+.slide.slide[src$="installation.mp4"] { filter: brightness(0.65); } /* 흰 벽 영상 밝기 */
 </style>
 </head>
 <body>
   <div class="background" aria-hidden="true"></div>
+
+  <!-- 작품 제목을 외곽선 글자로 만드는 필터 (radius = 선 두께) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="outline-text" x="-5%" y="-10%" width="110%" height="120%">
+      <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inner"/>
+      <feComposite in="SourceGraphic" in2="inner" operator="out"/>
+    </filter>
+  </svg>
 
   <main id="stage">
     <button class="title" id="about-title" data-section="about" aria-expanded="false" aria-controls="about-panel" aria-label="About Me"><span><svg class="outline" viewBox="-30 -30 5789 769" style="width:5.789em;height:0.769em" aria-hidden="true" focusable="false"><path d="M11 709H194L238 585H501L544 709H731L459 0H286ZM453 443H288L371 206L453 443ZM875 709H1190Q1264 709 1318 682Q1373 655 1403 608Q1433 562 1433 502Q1433 421 1379 368Q1357 346 1327 331Q1348 320 1364 304Q1412 258 1412 187Q1412 134 1386 92Q1360 50 1312 25Q1263 0 1197 0H875ZM1051 406H1165Q1193 406 1214 416Q1234 427 1245 446Q1256 466 1256 491Q1256 529 1232 552Q1207 576 1165 576H1051V406ZM1051 133H1154Q1189 133 1212 150Q1234 168 1234 205Q1234 242 1212 260Q1189 277 1154 277H1051V133ZM1940 722Q2021 722 2090 694Q2158 667 2209 616Q2260 566 2288 499Q2317 432 2317 354Q2317 276 2288 209Q2260 142 2209 92Q2158 42 2089 14Q2020 -13 1938 -13Q1856 -13 1787 14Q1718 42 1667 92Q1616 142 1588 208Q1559 275 1559 353Q1559 431 1588 498Q1617 566 1668 616Q1720 666 1789 694Q1858 722 1940 722ZM1938 562Q1893 562 1857 548Q1821 533 1795 506Q1769 478 1756 440Q1742 401 1742 353Q1742 291 1766 244Q1790 197 1834 172Q1878 146 1938 146Q1983 146 2019 161Q2055 176 2081 204Q2107 231 2120 269Q2134 307 2134 353Q2134 416 2110 463Q2086 510 2042 536Q1998 562 1938 562ZM2769 720Q2860 720 2928 682Q2995 645 3033 578Q3071 512 3071 427V0H2891V440Q2891 478 2875 505Q2859 532 2832 546Q2805 561 2769 561Q2734 561 2706 546Q2677 532 2660 504Q2644 477 2644 439V0H2466V426Q2466 511 2504 578Q2542 645 2610 682Q2679 720 2769 720ZM3427 709H3606V154H3823V0H3210V154H3427ZM4229 709H4407V346L4541 549H4657L4792 346V709H4969V0H4840L4599 365L4358 0H4229ZM5165 709H5691V558H5344V421H5655V274H5344V151H5685V0H5165Z"/></svg></span></button>
@@ -248,6 +282,7 @@ const BACKGROUNDS = [
   'images/background-wide.jpg',
   'images/dream.mp4',
   'images/flower-girl.jpg',
+  'images/installation.mp4',
 ];
 
 const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
@@ -260,6 +295,7 @@ const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
   let current = null;
+  const FADE_BEFORE_END = 1.6; // 영상이 끝나기 몇 초 전부터 넘어갈지
 
   function show() {
     if (!list.length) return;
@@ -299,6 +335,10 @@ const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까
         // 자동 재생이 막히면 사진처럼 잠시 보여주고 넘어감
         el.play().catch(() => { timer = setTimeout(next, PHOTO_SECONDS * 1000); });
       }, { once: true });
+      // 영상이 끝나기 전에 다음 배경을 겹쳐서, 멈춘 화면 없이 넘어감
+      el.addEventListener('timeupdate', () => {
+        if (!el.loop && el.duration - el.currentTime <= Math.min(FADE_BEFORE_END, el.duration * 0.35)) next(); // 짧은 영상은 더 늦게
+      });
       el.addEventListener('ended', next);
     } else {
       el.alt = '';
@@ -311,19 +351,25 @@ const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까
 })();
 </script>
   <script>
-// ===== 내 작품 목록: 여기만 고치면 갤러리에 반영됩니다 =====
-// 1) 작품 사진을 images 폴더에 넣고
-// 2) src에 파일 경로, title에 작품 제목을 적으세요.
-//    예) { src: 'images/flower.jpg', title: 'Flower' },
-// src가 비어 있으면 임시 칸이 보입니다. 줄을 추가하면 작품이 늘어납니다.
-const empty = () => [1, 2, 3, 4, 5, 6].map((n) => ({ src: '', title: `Work ${n}` }));
+// ===== 내 작품: 여기만 고치면 화면에 반영됩니다 =====
+// title: 작품 제목 / year: 연도 / size: 크기 / materials: 재료 (한 줄에 하나)
+// images: 첫 번째는 왼쪽 큰 사진, 나머지 3개는 오른쪽 사진 (위에서 아래 순서)
+//         예) 'images/flower.jpg'  ·  '' 로 두면 빈 칸이 보입니다.
+const blank = () => ({
+  title: 'Title',
+  year: '2026',
+  size: 'Size',
+  materials: ['Material 1', 'Material 2', 'Material 3'],
+  images: ['', '', '', ''],
+});
 
 const WORKS = {
-  'PROCEDURE OF PROCESS': empty(),
-  'THE ACT OF SELF': empty(),
-  'ITERATIONS': empty(),
+  'PROCEDURE OF PROCESS': blank(),
+  'THE ACT OF SELF': blank(),
+  'ITERATIONS': blank(),
   'THE NON-SELF': {
     title: 'Alter Ego',
+    year: '2026',
     size: 'N/A',
     materials: [
       'Coloured pencil on watercolour paper',
@@ -333,11 +379,10 @@ const WORKS = {
       'Food packaging',
       'Scarves and clothing',
     ],
-    // 첫 번째는 왼쪽 큰 사진, 나머지 3개는 오른쪽 디테일 (위에서 아래 순서)
     images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
-  'INTERPRETIVE INTENTIONS': empty(),
-  'NEW MATERIALISM': empty(),
+  'INTERPRETIVE INTENTIONS': blank(),
+  'NEW MATERIALISM': blank(),
 };
 </script>
   <script>
@@ -439,19 +484,17 @@ function make(tag, text, className) {
 function buildProject(project) {
   const layout = make('div', '', 'layout');
   project.images.forEach((src, i) => {
-    const img = make('img', '', i === 0 ? 'main-shot' : 'detail');
-    img.src = src;
-    img.alt = i === 0 ? project.title : `${project.title}, detail ${i}`;
-    layout.append(img);
+    const className = i === 0 ? 'main-shot' : 'detail';
+    const shot = src ? make('img', '', className) : make('div', 'Your artwork', `${className} placeholder`);
+    if (src) { shot.src = src; shot.alt = i === 0 ? project.title : `${project.title}, detail ${i}`; }
+    layout.append(shot);
   });
+  // 위에서부터: 큰 제목 → 연도 → 크기 → 재료 (세로)
   const info = make('div', '', 'info');
-  const heading = make('div');
-  heading.append(make('h3', project.title), make('p', `Size: ${project.size}`));
-  const materials = make('div');
   const list = make('ul');
+  list.setAttribute('aria-label', 'Materials');
   list.append(...project.materials.map((m) => make('li', m)));
-  materials.append(make('h4', 'Materials'), list);
-  info.append(heading, materials);
+  info.append(make('h3', project.title), make('p', `${project.year}  ·  ${project.size}`, 'meta'), list);
   return [info, layout];
 }
 
@@ -459,20 +502,8 @@ function showGallery(name) {
   category = name;
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
-  const entry = WORKS[name] || [];
-  const isProject = !Array.isArray(entry); // 큰 사진 + 디테일 + 설명 형식
-  box.className = isProject ? 'project' : 'works';
-  if (isProject) box.replaceChildren(...buildProject(entry));
-  else box.replaceChildren(...entry.map((work) => {
-    const figure = document.createElement('figure');
-    const picture = document.createElement(work.src ? 'img' : 'div');
-    if (work.src) { picture.src = work.src; picture.alt = work.title; picture.loading = 'lazy'; }
-    else { picture.className = 'placeholder'; picture.textContent = 'Your artwork'; }
-    const caption = document.createElement('figcaption');
-    caption.textContent = work.title;
-    figure.append(picture, caption);
-    return figure;
-  }));
+  box.className = 'project';
+  box.replaceChildren(...buildProject(WORKS[name]));
   gallery.scrollTop = 0;
   render();
 }
