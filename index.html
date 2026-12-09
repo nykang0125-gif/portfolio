@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Artist Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Outfit:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
 /* ===== 자주 바꾸는 설정 ===== */
 :root {
-  --bg-image: url("images/background-wide.jpg"); /* 배경 사진 */
+  --bg-image: url("images/background-wide.jpg");
   --bg-position: center;
-  --media-brightness: 0.7;                   /* 추가한 사진·영상 밝기 (작을수록 어두움) */
-  --bg-shade: 0.12;                          /* 배경 어둡기 0~1 (흰 글씨 가독성) */
-  --panel-color: rgba(172, 144, 112, 0.58);  /* 반투명 베이지 */
+  --media-brightness: 0.7;
+  --bg-shade: 0.12;
+  --panel-color: rgba(172, 144, 112, 0.58);
   --title-size: clamp(1.25rem, 3.2vw, 2.75rem);
   --duration: 900ms;
   --ease: cubic-bezier(0.65, 0, 0.25, 1);
@@ -44,7 +45,7 @@ body {
 #stage { position: fixed; inset: 0; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
-/* 제목: 버튼은 이동, 안쪽 span은 확대 */
+/* 제목 */
 .title {
   position: absolute; left: 0; top: 50%; z-index: 2;
   padding: 16px 4px;
@@ -72,7 +73,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .has-selection .divider { opacity: 0; }
 
-/* 패널: 항상 전체 높이, 가로로만 슬라이드 */
+/* 패널 */
 .panel {
   position: absolute; top: 0; left: 0;
   height: 100vh; height: 100dvh;
@@ -86,8 +87,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   overflow-y: auto;
   transition: transform var(--duration) var(--ease);
 }
-#portfolio-panel .sheet { transform: translateX(-101%); } /* 왼쪽 → 오른쪽 */
-#about-panel .sheet     { transform: translateX(101%); }  /* 오른쪽 → 왼쪽 */
+#portfolio-panel .sheet { transform: translateX(-101%); }
+#about-panel .sheet { transform: translateX(101%); }
 .panel.is-open { visibility: visible; transition: transform var(--duration) var(--ease), width var(--duration) var(--ease), visibility 0s; }
 .panel.is-open .sheet { transform: translateX(0) !important; }
 
@@ -108,7 +109,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .about img { width: min(70%, 260px); max-height: 45vh; aspect-ratio: 4 / 5; object-fit: cover; }
 .about p { max-width: 34ch; line-height: 1.7; font-size: clamp(0.95rem, 1.2vw, 1.1rem); }
 
-/* 갤러리: 오른쪽에서 왼쪽으로 들어옴 */
+/* 갤러리 */
 .gallery {
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
   overflow-y: auto; visibility: hidden;
@@ -130,11 +131,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
 
-/* 마우스가 있는 기기에서만 hover 확대 */
 @media (hover: hover) and (pointer: fine) {
   .title:not(.is-picked):hover span, .categories a:hover span { transform: scale(1.18); }
 }
-/* 터치 기기: 누르는 동안 확대 */
 .categories a:active span, .categories a:focus-visible span { transform: scale(1.18); }
 
 @media (max-width: 600px) {
@@ -148,45 +147,42 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .in-gallery .categories a { font-size: 1.05rem; white-space: nowrap; }
 .in-gallery #portfolio-panel .content { align-items: flex-start; text-align: left; padding-inline: 14px 8px; }
 .in-gallery .categories span { transform-origin: left center; }
-/* 첫 그림 배경은 그대로, 추가한 사진·영상만 어둡게 */
+
+/* 배경 사진과 영상 밝기 */
 .slide:not([src$="background-wide.jpg"]) { filter: brightness(var(--media-brightness)); }
-/* 세로 그림은 얼굴과 꽃이 보이게 위치 조정 (0%는 맨 위, 100%는 맨 아래) */
 .slide[src$="flower-girl.jpg"] { object-position: center 25%; }
-.slide.slide[src$="flower-girl.jpg"] { filter: brightness(0.85); } /* 이 그림의 밝기 */
-/* 긴 카테고리 이름 6개에 맞춘 크기 */
+.slide.slide[src$="flower-girl.jpg"] { filter: brightness(0.85); }
+.slide[src$="installation.mp4"] { filter: brightness(0.65); }
+
 .categories a { font-size: clamp(1rem, 1.6vw, 1.4rem); line-height: 1.35; }
 .categories { gap: clamp(8px, 2.5vh, 24px); }
 .in-gallery .categories a { font-size: 0.95rem; }
 @media (max-width: 600px) { .categories a { font-size: 0.9rem; } .categories span { max-width: 100%; } }
-/* 제목도 카테고리와 같은 대문자 스타일 */
+
 .title, .gallery h2 { text-transform: uppercase; }
-/* 작품 상세 레이아웃: 왼쪽 큰 사진 + 오른쪽 디테일 3장 + 아래 설명 */
+
+/* 작품 상세 레이아웃 */
 .project { max-width: 1200px; margin: 0 auto; text-shadow: 0 1px 8px rgba(40, 25, 15, 0.5); }
 .layout {
   display: grid; grid-template-columns: 4326fr 1607fr; grid-template-rows: repeat(3, auto);
-  column-gap: 1.12%; row-gap: clamp(3px, 0.9vw, 12px); /* 좁은 화면에서도 같은 배치 */
+  column-gap: 1.12%; row-gap: clamp(3px, 0.9vw, 12px);
 }
 .layout img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .layout .main-shot { grid-column: 1; grid-row: 1 / 4; }
 .layout .detail { grid-column: 2; }
-/* 설명: 큰 제목 → 연도 → 크기 → 재료, 모두 세로로 */
-.info { margin-bottom: 14px; line-height: 1.45; font-size: 0.72rem; letter-spacing: 0.02em; } /* 설명 글씨 크기 */
-.info h3 { font-weight: 300; font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.2; letter-spacing: 0.04em; margin-bottom: 4px; /* 작품 제목 크기 */ }
-.info ul { list-style: none; margin-top: 8px; }
-/* 카테고리 이름은 왼쪽 메뉴에 밑줄로 보이므로 화면에서는 숨김 (모바일은 메뉴가 없어 작게 표시) */
-.gallery h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.gallery header { margin-bottom: 8px; }
-.gallery header button { font-size: 0.85rem; }
-.gallery { padding-top: 14px; }
-@media (max-width: 600px) {
-  .gallery h2 { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: 0.85rem; margin: 4px 0 14px; }
-}
-.layout .placeholder { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
-.layout .detail.placeholder { aspect-ratio: 8 / 5; }
+.info { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 64px; margin-bottom: 24px; line-height: 1.7; }
+.info h3 { font-weight: 400; font-size: 1.6rem; letter-spacing: 0.05em; }
+.info h4 { font-weight: 400; letter-spacing: 0.1em; margin-bottom: 4px; }
+.info ul { list-style: none; }
+
 @media (min-width: 900px) {
-  .project { max-width: min(1200px, max(650px, calc((100vh - 230px) * 1.9))); margin: 0; }
+  .gallery h2 { margin: 6px 0 16px; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .info { margin-bottom: 18px; line-height: 1.55; font-size: 0.95rem; }
+  .info ul { display: grid; grid-template-columns: auto auto; column-gap: 32px; }
+  .project { max-width: min(1200px, max(560px, calc((100vh - 270px) * 1.9))); margin: 0; }
 }
-/* ===== ABOUT ME / PORTFOLIO: 속이 빈 외곽선 글자, 올리면 흰색으로 채움 ===== */
+
+/* ABOUT ME / PORTFOLIO outline font */
 .title { font-size: clamp(1.7rem, 4.4vw, 3.8rem); text-shadow: none; }
 .outline { display: block; overflow: visible; filter: drop-shadow(0 1px 8px rgba(40, 25, 15, 0.6)); }
 .outline path {
@@ -194,50 +190,20 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
   vector-effect: non-scaling-stroke; pointer-events: all;
   transition: fill 450ms ease;
 }
-/* 패널이 열린 뒤에는 다시 외곽선, 커서를 올릴 때만 채움 */
 .title:focus-visible path, .title:active path { fill: #fff; }
 @media (hover: hover) and (pointer: fine) { .title:hover path { fill: #fff; } }
 @media (max-width: 600px) { .title { font-size: 1.25rem; } .outline path { stroke-width: 1.2px; } }
 @media (max-width: 360px) { .title { font-size: 1.1rem; } }
-/* 열린 화면의 제목: 올리면 채워지면서 한 번 더 커짐 */
-@media (hover: hover) and (pointer: fine) { .title.is-picked:hover span { transform: scale(1.34); } }
-.title.is-picked:active span, .title.is-picked:focus-visible span { transform: scale(1.34); }
-/* 작품 설명: 왼쪽 메뉴(THE NON-SELF)와 같은 글씨 모양 (대문자 + 같은 자간) */
-.info { text-transform: uppercase; font-weight: 300; font-size: 0.65rem; letter-spacing: 0.05em; line-height: 1.55; } /* 설명 글씨 크기 */
-.info h3 { font-weight: 300; font-size: 1.05rem; letter-spacing: 0.05em; } /* 작품 제목 크기 */
-/* 작품 설명 형식: 제목(ABOUT ME / PORTFOLIO 폰트) → 연도 · 크기 → 재료(타자기 글씨) */
-.info { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; text-transform: none; font-size: 0.75rem; letter-spacing: 0.02em; line-height: 1.5; margin-bottom: 18px; }
-.info h3 { font-family: Outfit, Manrope, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 1.6rem; letter-spacing: 0.06em; margin-bottom: 6px; } /* 작품 제목 크기 */
-.info .meta { white-space: pre-wrap; }
-.info ul { margin-top: 14px; text-transform: lowercase; }
-.info li { margin-bottom: 3px; }
-.info { font-family: Manrope, "Helvetica Neue", Arial, sans-serif; } /* 날짜·크기·재료 폰트 */
-/* 재료: 첫 글자 대문자, 앞에 작은 점 */
-.info ul { text-transform: none; }
-.info li { padding-left: 1em; text-indent: -1em; }
-.info li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; font-weight: 800; }
-/* 작품 제목: 속이 빈 외곽선 글자 (index.html의 outline-text 필터 사용) */
-.info h3 { width: fit-content; max-width: 100%; color: #fff; text-shadow: none; font-size: 2rem; filter: url(#outline-text) drop-shadow(0 1px 6px rgba(40, 25, 15, 0.6)); }
-.slide.slide[src$="installation.mp4"] { filter: brightness(0.65); } /* 흰 벽 영상 밝기 */
 </style>
 </head>
 <body>
   <div class="background" aria-hidden="true"></div>
-
-  <!-- 작품 제목을 외곽선 글자로 만드는 필터 (radius = 선 두께) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="outline-text" x="-5%" y="-10%" width="110%" height="120%">
-      <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inner"/>
-      <feComposite in="SourceGraphic" in2="inner" operator="out"/>
-    </filter>
-  </svg>
 
   <main id="stage">
     <button class="title" id="about-title" data-section="about" aria-expanded="false" aria-controls="about-panel" aria-label="About Me"><span><svg class="outline" viewBox="-30 -30 5789 769" style="width:5.789em;height:0.769em" aria-hidden="true" focusable="false"><path d="M11 709H194L238 585H501L544 709H731L459 0H286ZM453 443H288L371 206L453 443ZM875 709H1190Q1264 709 1318 682Q1373 655 1403 608Q1433 562 1433 502Q1433 421 1379 368Q1357 346 1327 331Q1348 320 1364 304Q1412 258 1412 187Q1412 134 1386 92Q1360 50 1312 25Q1263 0 1197 0H875ZM1051 406H1165Q1193 406 1214 416Q1234 427 1245 446Q1256 466 1256 491Q1256 529 1232 552Q1207 576 1165 576H1051V406ZM1051 133H1154Q1189 133 1212 150Q1234 168 1234 205Q1234 242 1212 260Q1189 277 1154 277H1051V133ZM1940 722Q2021 722 2090 694Q2158 667 2209 616Q2260 566 2288 499Q2317 432 2317 354Q2317 276 2288 209Q2260 142 2209 92Q2158 42 2089 14Q2020 -13 1938 -13Q1856 -13 1787 14Q1718 42 1667 92Q1616 142 1588 208Q1559 275 1559 353Q1559 431 1588 498Q1617 566 1668 616Q1720 666 1789 694Q1858 722 1940 722ZM1938 562Q1893 562 1857 548Q1821 533 1795 506Q1769 478 1756 440Q1742 401 1742 353Q1742 291 1766 244Q1790 197 1834 172Q1878 146 1938 146Q1983 146 2019 161Q2055 176 2081 204Q2107 231 2120 269Q2134 307 2134 353Q2134 416 2110 463Q2086 510 2042 536Q1998 562 1938 562ZM2769 720Q2860 720 2928 682Q2995 645 3033 578Q3071 512 3071 427V0H2891V440Q2891 478 2875 505Q2859 532 2832 546Q2805 561 2769 561Q2734 561 2706 546Q2677 532 2660 504Q2644 477 2644 439V0H2466V426Q2466 511 2504 578Q2542 645 2610 682Q2679 720 2769 720ZM3427 709H3606V154H3823V0H3210V154H3427ZM4229 709H4407V346L4541 549H4657L4792 346V709H4969V0H4840L4599 365L4358 0H4229ZM5165 709H5691V558H5344V421H5655V274H5344V151H5685V0H5165Z"/></svg></span></button>
     <div class="divider" aria-hidden="true"></div>
     <button class="title" id="portfolio-title" data-section="portfolio" aria-expanded="false" aria-controls="portfolio-panel" aria-label="Portfolio"><span><svg class="outline" viewBox="-30 -30 6482 769" style="width:6.482em;height:0.769em" aria-hidden="true" focusable="false"><path d="M63 709H242V455H376Q444 455 499 428Q554 401 586 350Q618 298 618 228Q618 156 586 106Q554 55 499 28Q444 0 376 0H63ZM242 133H345Q371 133 392 144Q414 154 427 176Q440 197 440 228Q440 259 427 280Q414 301 392 312Q371 322 345 322H242V133ZM1118 722Q1199 722 1268 694Q1336 667 1387 616Q1438 566 1466 499Q1495 432 1495 354Q1495 276 1466 209Q1438 142 1387 92Q1336 42 1267 14Q1198 -13 1116 -13Q1034 -13 965 14Q896 42 845 92Q794 142 766 208Q737 275 737 353Q737 431 766 498Q795 566 846 616Q898 666 967 694Q1036 722 1118 722ZM1116 562Q1071 562 1035 548Q999 533 973 506Q947 478 934 440Q920 401 920 353Q920 291 944 244Q968 197 1012 172Q1056 146 1116 146Q1161 146 1197 161Q1233 176 1259 204Q1285 231 1298 269Q1312 307 1312 353Q1312 416 1288 463Q1264 510 1220 536Q1176 562 1116 562ZM1655 709H1834V422H1845L2039 709H2246L2029 413Q2057 407 2081 396Q2137 369 2168 322Q2200 274 2200 211Q2200 148 2169 101Q2138 54 2084 27Q2029 0 1957 0H1655ZM1834 133H1932Q1976 133 2000 156Q2023 178 2023 214Q2023 251 2000 272Q1976 294 1932 294H1834V133ZM2560 709H2739V154H2956V0H2343V154H2560ZM3107 709H3286V444H3600V293H3286V151H3616V0H3107ZM4124 722Q4205 722 4274 694Q4342 667 4393 616Q4444 566 4472 499Q4501 432 4501 354Q4501 276 4472 209Q4444 142 4393 92Q4342 42 4273 14Q4204 -13 4122 -13Q4040 -13 3971 14Q3902 42 3851 92Q3800 142 3772 208Q3743 275 3743 353Q3743 431 3772 498Q3801 566 3852 616Q3904 666 3973 694Q4042 722 4124 722ZM4122 562Q4077 562 4041 548Q4005 533 3979 506Q3953 478 3940 440Q3926 401 3926 353Q3926 291 3950 244Q3974 197 4018 172Q4062 146 4122 146Q4167 146 4203 161Q4239 176 4265 204Q4291 231 4304 269Q4318 307 4318 353Q4318 416 4294 463Q4270 510 4226 536Q4182 562 4122 562ZM4661 709H5145V555H4840V0H4661ZM5298 709H5477V0H5298ZM6018 722Q6099 722 6168 694Q6236 667 6287 616Q6338 566 6366 499Q6395 432 6395 354Q6395 276 6366 209Q6338 142 6287 92Q6236 42 6167 14Q6098 -13 6016 -13Q5934 -13 5865 14Q5796 42 5745 92Q5694 142 5666 208Q5637 275 5637 353Q5637 431 5666 498Q5695 566 5746 616Q5798 666 5867 694Q5936 722 6018 722ZM6016 562Q5971 562 5935 548Q5899 533 5873 506Q5847 478 5834 440Q5820 401 5820 353Q5820 291 5844 244Q5868 197 5912 172Q5956 146 6016 146Q6061 146 6097 161Q6133 176 6159 204Q6185 231 6198 269Q6212 307 6212 353Q6212 416 6188 463Q6164 510 6120 536Q6076 562 6016 562Z"/></svg></span></button>
 
-    <!-- ABOUT ME 패널: 사진과 소개글을 여기서 바꾸세요 -->
     <section class="panel" id="about-panel" aria-label="About Me" inert>
       <div class="sheet">
         <div class="content about">
@@ -247,7 +213,6 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
       </div>
     </section>
 
-    <!-- PORTFOLIO 패널: 카테고리 이름은 works.js의 이름과 같아야 합니다 -->
     <nav class="panel" id="portfolio-panel" aria-label="Portfolio categories" inert>
       <div class="sheet">
         <ul class="content categories">
@@ -261,23 +226,15 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
       </div>
     </nav>
 
-    <!-- 작품 갤러리: 내용은 works.js에서 바꾸세요 -->
     <section class="gallery" id="gallery" aria-labelledby="gallery-title" inert>
-      <header>
-        <button id="gallery-back">← Back</button>
-      </header>
+      <header><button id="gallery-back">← Back</button></header>
       <h2 id="gallery-title"></h2>
       <div class="works" id="works"></div>
     </section>
   </main>
 
   <script>
-// ===== 배경 목록: 위에서부터 차례로 나오고 처음으로 돌아갑니다 =====
-// 파일을 images 폴더에 넣고 한 줄씩 추가하세요. 사진(jpg, png, gif)과 영상(mp4, webm) 모두 됩니다.
-// 예)
-//   'images/photo2.jpg',
-//   'images/video1.mp4',
-// 하나만 있으면 바뀌지 않고 그대로 보입니다.
+// ===== 배경 목록 =====
 const BACKGROUNDS = [
   'images/background-wide.jpg',
   'images/dream.mp4',
@@ -285,91 +242,120 @@ const BACKGROUNDS = [
   'images/installation.mp4',
 ];
 
-const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
+const PHOTO_SECONDS = 5;
 </script>
+
   <script>
-// 배경 사진과 영상을 부드럽게 번갈아 보여주기 (보통 고칠 필요 없음)
+// ===== 배경 사진과 영상 슬라이드 =====
 (() => {
   const box = document.querySelector('.background');
   const list = [...BACKGROUNDS];
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
   let current = null;
-  const FADE_BEFORE_END = 1.6; // 영상이 끝나기 몇 초 전부터 넘어갈지
 
   function show() {
     if (!list.length) return;
+
     const src = list[index % list.length];
     const isVideo = /\.(mp4|webm|mov)$/i.test(src);
     const el = document.createElement(isVideo ? 'video' : 'img');
     el.className = 'slide';
-    let timer;
+
+    let timer = null;
     let done = false;
-    const next = () => {
+    let revealed = false;
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      const old = current;
+      current = el;
+      el.classList.add('is-visible');
+      if (old) setTimeout(() => old.remove(), 1600);
+      if (!isVideo) timer = setTimeout(next, PHOTO_SECONDS * 1000);
+    }
+
+    function next() {
       if (done || list.length < 2 || still) return;
       done = true;
       clearTimeout(timer);
       index = (index + 1) % list.length;
       show();
-    };
-    const reveal = () => {
-      const old = current;
-      current = el;
-      el.classList.add('is-visible');
-      if (old) setTimeout(() => { old.remove(); }, 1600);
-      if (!isVideo) timer = setTimeout(next, PHOTO_SECONDS * 1000);
-    };
-    // 열 수 없는 파일은 목록에서 빼고 다음으로
-    el.addEventListener('error', () => {
+    }
+
+    function skipBrokenFile() {
+      if (done) return;
+      done = true;
       clearTimeout(timer);
       el.remove();
-      list.splice(list.indexOf(src), 1);
-      if (list.length) { index %= list.length; show(); }
-    });
+      const badIndex = list.indexOf(src);
+      if (badIndex !== -1) list.splice(badIndex, 1);
+      if (list.length) {
+        index = index % list.length;
+        show();
+      }
+    }
+
+    el.addEventListener('error', skipBrokenFile, { once: true });
+
     if (isVideo) {
-      el.muted = true;       // 자동 재생은 소리 없이만 가능
+      el.muted = true;
+      el.defaultMuted = true;
       el.playsInline = true;
-      el.loop = list.length === 1;
-      el.addEventListener('loadeddata', () => {
-        reveal();
-        // 자동 재생이 막히면 사진처럼 잠시 보여주고 넘어감
-        el.play().catch(() => { timer = setTimeout(next, PHOTO_SECONDS * 1000); });
+      el.autoplay = true;
+      el.loop = list.length === 1 || still;
+      el.preload = 'auto';
+      el.setAttribute('muted', '');
+      el.setAttribute('playsinline', '');
+      el.setAttribute('autoplay', '');
+
+      el.addEventListener('canplay', () => {
+        if (done) return;
+        const playAttempt = el.play();
+        if (playAttempt && typeof playAttempt.then === 'function') {
+          playAttempt.then(() => {
+            reveal();
+          }).catch(() => {
+            reveal();
+            timer = setTimeout(next, PHOTO_SECONDS * 1000);
+          });
+        } else {
+          reveal();
+        }
       }, { once: true });
-      // 영상이 끝나기 전에 다음 배경을 겹쳐서, 멈춘 화면 없이 넘어감
+
       el.addEventListener('timeupdate', () => {
-        if (!el.loop && el.duration - el.currentTime <= Math.min(FADE_BEFORE_END, el.duration * 0.35)) next(); // 짧은 영상은 더 늦게
+        if (!el.loop && Number.isFinite(el.duration) && el.duration > 0 &&
+            el.duration - el.currentTime <= Math.min(1.6, el.duration * 0.35)) {
+          next();
+        }
       });
       el.addEventListener('ended', next);
     } else {
       el.alt = '';
       el.addEventListener('load', reveal, { once: true });
     }
-    el.src = src;
+
     box.append(el);
+    el.src = src;
+    if (isVideo) el.load();
   }
+
   show();
 })();
 </script>
+
   <script>
-// ===== 내 작품: 여기만 고치면 화면에 반영됩니다 =====
-// title: 작품 제목 / year: 연도 / size: 크기 / materials: 재료 (한 줄에 하나)
-// images: 첫 번째는 왼쪽 큰 사진, 나머지 3개는 오른쪽 사진 (위에서 아래 순서)
-//         예) 'images/flower.jpg'  ·  '' 로 두면 빈 칸이 보입니다.
-const blank = () => ({
-  title: 'Title',
-  year: '2026',
-  size: 'Size',
-  materials: ['Material 1', 'Material 2', 'Material 3'],
-  images: ['', '', '', ''],
-});
+// ===== 내 작품 목록 =====
+const empty = () => [1, 2, 3, 4, 5, 6].map((n) => ({ src: '', title: `Work ${n}` }));
 
 const WORKS = {
-  'PROCEDURE OF PROCESS': blank(),
-  'THE ACT OF SELF': blank(),
-  'ITERATIONS': blank(),
+  'PROCEDURE OF PROCESS': empty(),
+  'THE ACT OF SELF': empty(),
+  'ITERATIONS': empty(),
   'THE NON-SELF': {
     title: 'Alter Ego',
-    year: '2026',
     size: 'N/A',
     materials: [
       'Coloured pencil on watercolour paper',
@@ -381,12 +367,13 @@ const WORKS = {
     ],
     images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
-  'INTERPRETIVE INTENTIONS': blank(),
-  'NEW MATERIALISM': blank(),
+  'INTERPRETIVE INTENTIONS': empty(),
+  'NEW MATERIALISM': empty(),
 };
 </script>
+
   <script>
-const ENLARGE_TIME = 450; // 제목이 커진 뒤 움직이기 시작할 때까지(ms)
+const ENLARGE_TIME = 450;
 
 const stage = document.getElementById('stage');
 const sections = {
@@ -394,39 +381,36 @@ const sections = {
   portfolio: { title: document.getElementById('portfolio-title'), panel: document.getElementById('portfolio-panel'), side: 1 },
 };
 
-let active = null;  // 선택된 섹션
-let opened = false; // 이동 + 패널 단계인지
+let active = null;
+let opened = false;
 let timer;
-let category = null; // 갤러리에 열린 카테고리
+let category = null;
 const gallery = document.getElementById('gallery');
 const links = document.querySelectorAll('.categories a');
 
-// 화면 크기에 맞춰 제목과 패널 위치 계산
 function layout() {
   const W = stage.clientWidth;
   const mobile = W <= 600;
-  const spacing = mobile ? 22 : Math.min(72, W * 0.05); // 제목과 가운데 선 사이
+  const spacing = mobile ? 22 : Math.min(72, W * 0.05);
 
   for (const [name, s] of Object.entries(sections)) {
     const w = s.title.offsetWidth;
-    const home = W / 2 + s.side * (spacing + w / 2); // 제목 중심의 처음 위치
+    const home = W / 2 + s.side * (spacing + w / 2);
     const big = w * 1.18;
     const edge = mobile ? 10 : 0;
     const gap = mobile ? 10 : 48;
     const panelW = mobile ? W - big - edge - gap : Math.max(320, Math.min(520, W * 0.38));
     const start = mobile ? edge : (W - (big + gap + panelW)) / 2;
 
-    // portfolio: [제목][패널]  /  about: [패널][제목]
     const isPortfolio = name === 'portfolio';
     const target = isPortfolio ? start + big / 2 : W - start - big / 2;
-    // 패널은 제목 옆에서 화면 끝까지: portfolio는 오른쪽, about은 왼쪽
     const panelX = isPortfolio ? start + big + gap : 0;
     const fullW = isPortfolio ? W - panelX : W - start - big - gap;
 
     const isOpen = opened && active === name;
     const x = isOpen ? target : home;
     s.title.style.transform = `translate(${x - w / 2}px, -50%)`;
-    // 갤러리가 열리면 제목은 왼쪽 밖으로, 메뉴는 왼쪽 끝으로 (모바일은 화면 밖으로)
+
     if (name === 'portfolio') {
       const menuW = mobile ? 0 : 270;
       gallery.style.left = `${menuW}px`;
@@ -438,7 +422,6 @@ function layout() {
       }
     }
     s.panel.style.width = `${fullW}px`;
-    // 닫혀 있을 때는 제목과 같은 거리만큼 밀려 있어, 한 덩어리로 움직임
     s.panel.style.transform = `translateX(${panelX + (isOpen ? 0 : home - target)}px)`;
   }
 }
@@ -459,7 +442,7 @@ function render() {
   sections.portfolio.title.inert = !!category;
   links.forEach((a) => a.classList.toggle('is-current', a.textContent.trim() === category));
   layout();
-  // 사라지는 제목은 반대 방향으로 밀려남
+
   if (opened) {
     for (const [name, s] of Object.entries(sections)) {
       if (name !== active) s.title.style.transform += ` translateX(${s.side * 160}px)`;
@@ -470,8 +453,8 @@ function render() {
 function open(name) {
   if (active) return;
   active = name;
-  render();                                                          // 1단계: 확대
-  timer = setTimeout(() => { opened = true; render(); }, ENLARGE_TIME); // 2단계: 이동 + 패널
+  render();
+  timer = setTimeout(() => { opened = true; render(); }, ENLARGE_TIME);
 }
 
 function make(tag, text, className) {
@@ -484,17 +467,20 @@ function make(tag, text, className) {
 function buildProject(project) {
   const layout = make('div', '', 'layout');
   project.images.forEach((src, i) => {
-    const className = i === 0 ? 'main-shot' : 'detail';
-    const shot = src ? make('img', '', className) : make('div', 'Your artwork', `${className} placeholder`);
-    if (src) { shot.src = src; shot.alt = i === 0 ? project.title : `${project.title}, detail ${i}`; }
-    layout.append(shot);
+    const img = make('img', '', i === 0 ? 'main-shot' : 'detail');
+    img.src = src;
+    img.alt = i === 0 ? project.title : `${project.title}, detail ${i}`;
+    layout.append(img);
   });
-  // 위에서부터: 큰 제목 → 연도 → 크기 → 재료 (세로)
+
   const info = make('div', '', 'info');
+  const heading = make('div');
+  heading.append(make('h3', project.title), make('p', `Size: ${project.size}`));
+  const materials = make('div');
   const list = make('ul');
-  list.setAttribute('aria-label', 'Materials');
   list.append(...project.materials.map((m) => make('li', m)));
-  info.append(make('h3', project.title), make('p', `${project.year}  ·  ${project.size}`, 'meta'), list);
+  materials.append(make('h4', 'Materials'), list);
+  info.append(heading, materials);
   return [info, layout];
 }
 
@@ -502,8 +488,30 @@ function showGallery(name) {
   category = name;
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
-  box.className = 'project';
-  box.replaceChildren(...buildProject(WORKS[name]));
+  const entry = WORKS[name] || [];
+  const isProject = !Array.isArray(entry);
+  box.className = isProject ? 'project' : 'works';
+
+  if (isProject) box.replaceChildren(...buildProject(entry));
+  else box.replaceChildren(...entry.map((work) => {
+    const figure = document.createElement('figure');
+    const picture = document.createElement(work.src ? 'img' : 'div');
+
+    if (work.src) {
+      picture.src = work.src;
+      picture.alt = work.title;
+      picture.loading = 'lazy';
+    } else {
+      picture.className = 'placeholder';
+      picture.textContent = 'Your artwork';
+    }
+
+    const caption = document.createElement('figcaption');
+    caption.textContent = work.title;
+    figure.append(picture, caption);
+    return figure;
+  }));
+
   gallery.scrollTop = 0;
   render();
 }
@@ -528,20 +536,28 @@ function home() {
 for (const [name, s] of Object.entries(sections)) {
   s.title.addEventListener('click', () => (active === name ? home() : open(name)));
 }
-stage.addEventListener('click', (e) => { if (e.target === stage) home(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') (category ? closeGallery : home)(); });
+
+stage.addEventListener('click', (e) => {
+  if (e.target === stage) home();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') (category ? closeGallery : home)();
+});
+
 links.forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
   showGallery(a.textContent.trim());
 }));
+
 document.getElementById('gallery-back').addEventListener('click', closeGallery);
 
-// 첫 로딩과 창 크기 변경 때는 애니메이션 없이 배치
 function snap() {
   document.body.classList.add('no-anim');
   render();
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
 }
+
 window.addEventListener('resize', snap);
 document.fonts.ready.then(snap);
 snap();
