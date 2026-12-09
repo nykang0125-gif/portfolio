@@ -415,7 +415,7 @@ const blank = () => ({
 
 const WORKS = {
   'PROCEDURE OF PROCESS': {
-    title: 'Same Route', year: '2026', size: 'N/A', videoSize: '1440 × 1080 pixels',
+    title: 'Same Route', year: '2026', videoSize: '1440 × 1080 pixels',
     materials: ['Experimental film'],
     youtube: 'LSz3AokqRJ4', videoRatio: '4 / 3', images: [],
   },
@@ -604,6 +604,14 @@ function metaLine(project) {
 let sound = null;
 function stopSound() {
   if (sound) { sound.pause(); sound = null; }
+  stopFilm();
+}
+// 페이지를 나가면 유튜브 영상도 멈추고, 슬라이드가 끝난 뒤 완전히 비움 (소리가 계속 나오지 않게)
+function stopFilm() {
+  document.querySelectorAll('#works iframe').forEach((frame) => {
+    try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*'); } catch (e) {}
+    setTimeout(() => { if (frame.isConnected) frame.src = 'about:blank'; }, 1000);
+  });
 }
 function buildSoundButton(project) {
   const audio = new Audio(project.sound);
@@ -633,7 +641,7 @@ function buildYoutube(project) {
   box.style.setProperty('--r', ratio);
   const frame = make('iframe');
   const id = project.youtube;
-  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&loop=1&playlist=${id}`;
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&loop=1&playlist=${id}&enablejsapi=1${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
   frame.title = `${project.title}, video`;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
