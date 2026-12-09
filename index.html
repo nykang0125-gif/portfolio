@@ -244,6 +244,29 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 /* 소리 켜기/끄기 버튼 */
 .info .sound { display: block; margin-top: 12px; padding: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-shadow: inherit; }
 .info .sound:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 영상에서 뽑은 사진 격자 (4열, 첫 줄은 3장) */
+.stills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.stills img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.stills img:nth-child(4) { grid-column-start: 1; }
+@media (max-width: 700px) { .stills { grid-template-columns: repeat(2, 1fr); } .stills img:nth-child(4) { grid-column-start: auto; } }
+
+/* 고화질 영상 링크 */
+.info .ext { display: block; width: fit-content; margin-top: 12px; color: #fff; text-decoration: none; font-size: 0.75rem; letter-spacing: 0.08em; text-shadow: inherit; }
+.info .ext:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 유튜브 영상: 클릭·마우스가 영상에 닿지 않게(재생/정지·유튜브 화면 숨김), 크게 보기 버튼만 */
+.filmbox { position: relative; width: 100%; background: #000; margin-bottom: 12px; overflow: hidden; }
+.filmbox iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.filmbox button { position: absolute; z-index: 2; padding: 6px 10px; font-size: 0.75rem; letter-spacing: 0.08em; color: #fff; background: rgba(0, 0, 0, 0.35); text-shadow: none; }
+.filmbox button:hover { background: rgba(0, 0, 0, 0.6); }
+.filmbox .enlarge { right: 10px; bottom: 10px; }
+.filmbox .film-back { display: none; left: 16px; top: 16px; font-size: 0.85rem; }
+.filmbox.is-big .film-back { display: block; }
+.filmbox.is-big .enlarge { display: none; }
+.filmbox.is-big { display: grid; place-items: center; width: 100vw; height: 100vh; height: 100dvh; margin: 0; aspect-ratio: auto !important; }
+.filmbox.is-big iframe { width: min(100vw, calc(100vh * var(--r))); height: auto; aspect-ratio: var(--r); }
+.filmbox.fake { position: fixed; inset: 0; z-index: 50; }
 </style>
 </head>
 <body>
@@ -391,13 +414,17 @@ const blank = () => ({
 });
 
 const WORKS = {
-  'PROCEDURE OF PROCESS': blank(),
+  'PROCEDURE OF PROCESS': {
+    title: 'Same Route', year: '2026', size: 'N/A', videoSize: '1440 × 1080 pixels',
+    materials: ['Experimental film'],
+    youtube: 'LSz3AokqRJ4', videoRatio: '4 / 3', images: [],
+  },
   'THE ACT OF SELF': {
     title: 'ME?',
     quad: true, // 큰 사진 아래에 디테일 4장을 2×2로 (지우면 큰 사진 옆에 세로로 쌓임)
     year: '2026',
     size: '59" × 43.5"',
-    materials: ['Watercolour', 'Assorted papers', 'Digital drawing, projected'],
+    materials: ['Watercolour', 'Assorted papers', 'Digital drawing, projected', 'Voice track'],
     sound: 'images/act-of-self-sound.mp3', // 영상 없이 소리만 (카테고리를 누르면 시작)
     images: [
       'images/act-of-self-main.jpg',      // 큰 사진
@@ -424,10 +451,13 @@ const WORKS = {
     materials: [
       'Coloured pencil on watercolour paper',
       'Personal accessories',
-      'Hair accessories and cosmetics',
-      'Headphones and electronic accessories',
+      'Hair accessories',
+      'Cosmetics',
+      'Headphones',
+      'Electronic accessories',
       'Food packaging',
-      'Scarves and clothing',
+      'Scarves',
+      'Clothing',
     ],
     images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
@@ -589,6 +619,41 @@ function buildSoundButton(project) {
   return button;
 }
 
+function buildStills(project) {
+  const grid = make('div', '', 'stills');
+  project.stills.forEach((src, i) => { const im = make('img'); im.src = src; im.alt = `${project.title}, still ${i + 1}`; im.loading = 'lazy'; grid.append(im); });
+  return grid;
+}
+
+// 유튜브 영상: 재생바·로고 없이 자동 재생, 마우스가 영상에 닿지 않게 막고, 크게 보기 / Back 버튼만 표시
+function buildYoutube(project) {
+  const box = make('div', '', 'filmbox');
+  const ratio = project.videoRatio || '16 / 9';
+  box.style.aspectRatio = ratio;
+  box.style.setProperty('--r', ratio);
+  const frame = make('iframe');
+  const id = project.youtube;
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&loop=1&playlist=${id}`;
+  frame.title = `${project.title}, video`;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const enlarge = make('button', 'Enlarge ⤢', 'enlarge');
+  const back = make('button', '← Back', 'film-back');
+  enlarge.type = back.type = 'button';
+  const sync = () => box.classList.toggle('is-big', document.fullscreenElement === box || box.classList.contains('fake'));
+  enlarge.addEventListener('click', () => {
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => { box.classList.add('fake'); sync(); });
+    else { box.classList.add('fake'); sync(); }
+  });
+  back.addEventListener('click', () => {
+    box.classList.remove('fake');
+    if (document.fullscreenElement === box) document.exitFullscreen(); else sync();
+  });
+  document.addEventListener('fullscreenchange', sync);
+  box.append(frame, enlarge, back);
+  return box;
+}
+
 function buildProject(project) {
   const pair = !!project.before; // 사진 2장 + 아래 영상 형식
   const layout = pair ? buildPair(project) : make('div', '', 'layout');
@@ -607,14 +672,26 @@ function buildProject(project) {
   list.append(...project.materials.map((m) => make('li', m)));
   info.append(make('h3', project.title), metaLine(project), list);
   if (project.sound) info.append(buildSoundButton(project));
+  if (project.link) {
+    const a = make('a', `${project.link.label} ↗`, 'ext');
+    a.href = project.link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    info.append(a);
+  }
   // 영상이 맨 위, 그 아래 사진들 (사진 2장 형식은 영상이 사진 아래)
+  if (project.youtube) return [info, buildYoutube(project), layout];
   if (project.video && !pair) {
     const film = make('video', '', 'film solo');
     film.controls = true; film.playsInline = true; film.preload = 'metadata';
     film.src = project.video;
     if (project.videoRatio) film.style.aspectRatio = project.videoRatio; // 영상 가로세로 비율
     film.setAttribute('aria-label', `${project.title}, video`);
-    return [info, withFallback(film, 'film solo'), layout];
+    const out = [info, withFallback(film, 'film solo')];
+    if (project.stills) {
+      const grid = make('div', '', 'stills');
+      project.stills.forEach((src, i) => { const im = make('img'); im.src = src; im.alt = `${project.title}, still ${i + 1}`; im.loading = 'lazy'; grid.append(im); });
+      out.push(grid);
+    }
+    return [...out, layout];
   }
   return [info, layout];
 }
@@ -624,7 +701,7 @@ function showGallery(name) {
   category = name;
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
-  box.className = WORKS[name].video ? 'project project-video' : 'project';
+  box.className = (WORKS[name].video || WORKS[name].youtube) ? 'project project-video' : 'project';
   box.replaceChildren(...buildProject(WORKS[name]));
   gallery.scrollTop = 0;
   render();
@@ -654,7 +731,12 @@ for (const [name, s] of Object.entries(sections)) {
   s.title.addEventListener('click', () => (active === name ? home() : open(name)));
 }
 stage.addEventListener('click', (e) => { if (e.target === stage) home(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') (category ? closeGallery : home)(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const fake = document.querySelector('.filmbox.fake');
+  if (fake) { fake.classList.remove('fake', 'is-big'); return; }
+  (category ? closeGallery : home)();
+});
 links.forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
   showGallery(a.textContent.trim());
