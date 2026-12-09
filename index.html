@@ -163,11 +163,11 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 /* 작품 상세 레이아웃: 왼쪽 큰 사진 + 오른쪽 디테일 3장 + 아래 설명 */
 .project { max-width: 1200px; margin: 0 auto; text-shadow: 0 1px 8px rgba(40, 25, 15, 0.5); }
 .layout {
-  display: grid; grid-template-columns: 4326fr 1607fr; grid-template-rows: repeat(3, auto);
+  display: grid; grid-template-columns: 4326fr 1607fr; grid-template-rows: repeat(var(--rows, 3), auto);
   column-gap: 1.12%; row-gap: clamp(3px, 0.9vw, 12px); /* 좁은 화면에서도 같은 배치 */
 }
 .layout img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.layout .main-shot { grid-column: 1; grid-row: 1 / 4; }
+.layout .main-shot { grid-column: 1; grid-row: 1 / span var(--rows, 3); }
 .layout .detail { grid-column: 2; }
 /* 설명: 큰 제목 → 연도 → 크기 → 재료, 모두 세로로 */
 .info { margin-bottom: 14px; line-height: 1.45; font-size: 0.72rem; letter-spacing: 0.02em; } /* 설명 글씨 크기 */
@@ -226,6 +226,24 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .pair .placeholder { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
 .pair .film.placeholder { background: rgba(0, 0, 0, 0.3); }
 @media (min-width: 900px) { .project.project-video { max-width: min(900px, max(560px, calc((100vh - 200px) * 1.1))); } }
+/* 영상이 맨 위, 그 아래 큰 사진 + 디테일 (THE ACT OF SELF) */
+.film.solo { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; margin-bottom: 12px; }
+.film.solo.placeholder { display: grid; place-items: center; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.45); }
+.layout .main-shot.placeholder { aspect-ratio: 4 / 5; }
+/* 연도 | 크기 사이의 가는 세로선 */
+.info .bar { display: inline-block; width: 1px; height: 0.95em; margin: 0 0.9em; background: rgba(255, 255, 255, 0.8); vertical-align: -0.12em; }
+/* Go For It: 사진 2장과 영상을 각각 크게, 세로로 (돌이 없는 before 사진이 1번) */
+.pair { grid-template-columns: 1fr; }
+.pair img.shot { aspect-ratio: auto; height: auto; }
+.pair .shot.placeholder { aspect-ratio: 4 / 3; }
+/* 큰 사진 + 디테일 2×2 (THE ACT OF SELF) */
+.layout.quad { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 12px; }
+.layout.quad .main-shot { grid-column: 1 / -1; grid-row: auto; height: auto; }
+.layout.quad .detail { grid-column: auto; height: auto; aspect-ratio: 4 / 3; }
+.layout.quad .detail.placeholder { aspect-ratio: 4 / 3; }
+/* 소리 켜기/끄기 버튼 */
+.info .sound { display: block; margin-top: 12px; padding: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-shadow: inherit; }
+.info .sound:hover { text-decoration: underline; text-underline-offset: 4px; }
 </style>
 </head>
 <body>
@@ -374,7 +392,21 @@ const blank = () => ({
 
 const WORKS = {
   'PROCEDURE OF PROCESS': blank(),
-  'THE ACT OF SELF': blank(),
+  'THE ACT OF SELF': {
+    title: 'ME?',
+    quad: true, // 큰 사진 아래에 디테일 4장을 2×2로 (지우면 큰 사진 옆에 세로로 쌓임)
+    year: '2026',
+    size: '59" × 43.5"',
+    materials: ['Watercolour', 'Assorted papers', 'Digital drawing, projected'],
+    sound: 'images/act-of-self-sound.mp3', // 영상 없이 소리만 (카테고리를 누르면 시작)
+    images: [
+      'images/act-of-self-main.jpg',      // 큰 사진
+      'images/act-of-self-detail-1.jpg',  // 오른쪽 디테일 (위에서 아래 순서)
+      'images/act-of-self-detail-2.jpg',
+      'images/act-of-self-detail-3.jpg',
+      'images/act-of-self-detail-4.jpg',
+    ],
+  },
   'ITERATIONS': {
     title: 'Go For It',
     year: '2026',
@@ -503,6 +535,7 @@ function make(tag, text, className) {
 function withFallback(el, className) {
   el.addEventListener('error', () => {
     const empty = make('div', 'Your artwork', `${className} placeholder`);
+    if (el.style.aspectRatio) empty.style.aspectRatio = el.style.aspectRatio;
     el.replaceWith(empty);
   }, { once: true });
   return el;
@@ -527,9 +560,41 @@ function buildPair(project) {
   return layout;
 }
 
+// 연도 | 크기 | 영상 크기 (사이에 가는 흰 세로선, 홈 화면 ABOUT ME | PORTFOLIO 와 같은 느낌)
+function metaLine(project) {
+  const p = make('p', '', 'meta');
+  [project.year, project.size, project.videoSize].filter(Boolean).forEach((text, i) => {
+    if (i) p.append(make('span', '', 'bar'));
+    p.append(text);
+  });
+  return p;
+}
+
+// 소리만 나오는 작품: 영상 없이 사진만 보이고, 카테고리를 누르면 소리가 시작됨
+let sound = null;
+function stopSound() {
+  if (sound) { sound.pause(); sound = null; }
+}
+function buildSoundButton(project) {
+  const audio = new Audio(project.sound);
+  audio.preload = 'auto';
+  sound = audio;
+  const button = make('button', '', 'sound');
+  button.type = 'button';
+  const label = () => { button.textContent = audio.paused ? '♪ Sound off' : '♪ Sound on'; };
+  audio.addEventListener('play', label);
+  audio.addEventListener('pause', label);
+  button.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+  label();
+  return button;
+}
+
 function buildProject(project) {
-  const layout = project.video ? buildPair(project) : make('div', '', 'layout');
-  (project.video ? [] : project.images).forEach((src, i) => {
+  const pair = !!project.before; // 사진 2장 + 아래 영상 형식
+  const layout = pair ? buildPair(project) : make('div', '', 'layout');
+  if (project.quad) layout.classList.add('quad');
+  layout.style.setProperty('--rows', Math.max(1, (project.images || []).length - 1)); // 디테일 사진 개수
+  (pair ? [] : project.images).forEach((src, i) => {
     const className = i === 0 ? 'main-shot' : 'detail';
     const shot = src ? make('img', '', className) : make('div', 'Your artwork', `${className} placeholder`);
     if (src) { shot.src = src; shot.alt = i === 0 ? project.title : `${project.title}, detail ${i}`; }
@@ -540,11 +605,22 @@ function buildProject(project) {
   const list = make('ul');
   list.setAttribute('aria-label', 'Materials');
   list.append(...project.materials.map((m) => make('li', m)));
-  info.append(make('h3', project.title), make('p', [project.year, project.size, project.videoSize].filter(Boolean).join('  ·  '), 'meta'), list);
+  info.append(make('h3', project.title), metaLine(project), list);
+  if (project.sound) info.append(buildSoundButton(project));
+  // 영상이 맨 위, 그 아래 사진들 (사진 2장 형식은 영상이 사진 아래)
+  if (project.video && !pair) {
+    const film = make('video', '', 'film solo');
+    film.controls = true; film.playsInline = true; film.preload = 'metadata';
+    film.src = project.video;
+    if (project.videoRatio) film.style.aspectRatio = project.videoRatio; // 영상 가로세로 비율
+    film.setAttribute('aria-label', `${project.title}, video`);
+    return [info, withFallback(film, 'film solo'), layout];
+  }
   return [info, layout];
 }
 
 function showGallery(name) {
+  stopSound();
   category = name;
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
@@ -552,9 +628,11 @@ function showGallery(name) {
   box.replaceChildren(...buildProject(WORKS[name]));
   gallery.scrollTop = 0;
   render();
+  if (sound) sound.play().catch(() => {}); // 카테고리를 누른 순간이라 소리 재생이 허용됨
 }
 
 function closeGallery() {
+  stopSound();
   category = null;
   render();
 }
@@ -562,6 +640,7 @@ function closeGallery() {
 function home() {
   if (!active) return;
   clearTimeout(timer);
+  stopSound();
   const last = sections[active].title;
   active = null;
   category = null;
