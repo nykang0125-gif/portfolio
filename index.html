@@ -275,10 +275,16 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
   .project.project-fit { max-width: none; margin: 0; }
   .project-fit .info { margin-bottom: 14px; }
   .project-fit .info h3 { white-space: nowrap; }
-  .project-fit .layout { width: min(100%, max(300px, calc(100vh - 400px))); }
+  .project-fit .layout { width: min(100%, max(540px, calc(100vh - 170px))); }
 }
 .project-fit .layout { aspect-ratio: 1 / 1; grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); } /* 전체가 정사각형 안에 딱 맞게 */
 .project-fit .layout .main-shot, .project-fit .layout .detail { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+
+/* 작품 하나만 폭을 줄이고 싶을 때 (works.js의 narrow 숫자) */
+.project.project-narrow { max-width: var(--narrow, 560px); }
+
+/* 처음 들어오면 메인 사진이 스크롤 없이 한 장 다 보이고, 디테일은 스크롤해서 보기 (works.js의 heroFit) */
+.project.project-hero .layout.quad .main-shot { height: max(270px, calc(100vh - 340px)); width: auto; max-width: 100%; justify-self: start; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -476,7 +482,8 @@ const WORKS = {
   'INTERPRETIVE INTENTIONS': blank(),
   'NEW MATERIALISM': {
     title: 'Distance Between',
-    fit: 'screen', // Alter Ego처럼 큰 사진 왼쪽 + 디테일 오른쪽, 화면 한 장에 다 보이게 작게
+    quad: true, // THE ACT OF SELF와 같은 배치: 큰 사진 + 아래 디테일 4장
+    narrow: 560, // 전체 폭(px). 숫자를 키우면 커지고 줄이면 작아져요
     year: '2026',
     size: 'N/A',
     materials: ['Photocards', 'Printed paper', 'Thread', 'Beads', 'Character figures', 'Dolls', 'Letter', 'Wallet'],
@@ -735,7 +742,9 @@ function showGallery(name) {
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
   box.className = (WORKS[name].video || WORKS[name].youtube) ? 'project project-video' : 'project';
-  if (WORKS[name].fit === 'screen') box.classList.add('project-fit'); // 화면 높이에 맞춰 한 번에 보이게
+  if (WORKS[name].fit === 'screen') box.classList.add('project-fit');
+  if (WORKS[name].heroFit) box.classList.add('project-hero');
+  if (WORKS[name].narrow) { box.classList.add('project-narrow'); box.style.setProperty('--narrow', WORKS[name].narrow + 'px'); } // 화면 높이에 맞춰 한 번에 보이게
   box.replaceChildren(...buildProject(WORKS[name]));
   gallery.scrollTop = 0;
   render();
