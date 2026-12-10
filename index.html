@@ -271,13 +271,11 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 
 /* 사진이 화면 한 장에 다 보이게: 화면 높이에서 설명 칸(약 340px)을 뺀 만큼만 너비를 줌 (Alter Ego와 같은 배치) */
 @media (min-width: 900px) {
-  /* 제목·재료는 위에(재료는 여러 줄로 나눠 낮게), 사진은 그 아래 화면 높이에 맞춰 */
+  /* 제목·재료(세로 목록)는 위에, 사진은 그 아래 */
   .project.project-fit { max-width: none; margin: 0; }
   .project-fit .info { margin-bottom: 14px; }
   .project-fit .info h3 { white-space: nowrap; }
-  .project-fit .info ul { columns: 4; column-gap: 36px; max-width: 760px; }
-  .project-fit .info li { break-inside: avoid; }
-  .project-fit .layout { width: min(100%, max(320px, calc(100vh - 250px))); }
+  .project-fit .layout { width: min(100%, max(300px, calc(100vh - 400px))); }
 }
 .project-fit .layout { aspect-ratio: 1 / 1; grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); } /* 전체가 정사각형 안에 딱 맞게 */
 .project-fit .layout .main-shot, .project-fit .layout .detail { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
