@@ -290,6 +290,8 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 /* 사진을 전부 큰 사진으로, 세로로 하나씩 (works.js의 stack: true) */
 .layout.stack { grid-template-columns: 1fr; grid-template-rows: none; gap: 14px; }
 .layout.stack .main-shot, .layout.stack .detail { grid-column: auto; grid-row: auto; width: 100%; height: auto; aspect-ratio: auto; }
+
+.pair iframe.film { border: 0; }
 </style>
 </head>
 <body>
@@ -477,7 +479,7 @@ const WORKS = {
     materials: ['Twig', 'Thread', 'Wooden board', 'Screwdriver', 'Stone'],
     before: 'images/Go for it before.jpg',
     after: 'images/Go for it after.jpg',
-    video: 'images/Go for it vedio.mp4',
+    videoYoutube: 'nOvtcxE3dPU', // 유튜브 영상 (자동재생 없음, 눌러서 재생)
   },
   'THE NON-SELF': {
     title: 'Alter Ego',
@@ -647,6 +649,18 @@ function buildPair(project) {
     img.src = src;
     layout.append(withFallback(img, 'shot'));
   });
+  if (project.videoYoutube) {
+    // 유튜브 영상: 자동재생 없이, 눌러서 재생 (유튜브 기본 조절 버튼 그대로)
+    const frame = make('iframe', '', 'film');
+    const id = project.videoYoutube;
+    frame.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&enablejsapi=1${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
+    frame.title = `${project.title}, video`;
+    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    layout.append(frame);
+    return layout;
+  }
   const video = make('video', '', 'film');
   video.controls = true;       // 재생 버튼과 소리 조절
   video.playsInline = true;
@@ -777,7 +791,7 @@ function showGallery(name) {
   category = name;
   document.getElementById('gallery-title').textContent = name;
   const box = document.getElementById('works');
-  box.className = (WORKS[name].video || WORKS[name].youtube) ? 'project project-video' : 'project';
+  box.className = (WORKS[name].video || WORKS[name].youtube || WORKS[name].videoYoutube) ? 'project project-video' : 'project';
   if (WORKS[name].fit === 'screen') box.classList.add('project-fit');
   if (WORKS[name].heroFit) box.classList.add('project-hero');
   if (WORKS[name].narrow) { box.classList.add('project-narrow'); box.style.setProperty('--narrow', WORKS[name].narrow + 'px'); } // 화면 높이에 맞춰 한 번에 보이게
