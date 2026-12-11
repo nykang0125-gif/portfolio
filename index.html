@@ -6,7 +6,7 @@
   <title>Nayeong Lina Kang</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cg%20fill=%22none%22%20stroke=%22%237d6650%22%20stroke-width=%225%22%3E%3Crect%20x=%2222.5%22%20y=%225.5%22%20width=%2219%22%20height=%2235%22%20rx=%229.5%22/%3E%3C/g%3E%3Ccircle%20cx=%2232%22%20cy=%2254%22%20r=%226%22%20fill=%22%237d6650%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Outfit:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;700&family=Outfit:wght@800&display=swap" rel="stylesheet">
   <style>
 /* ===== 자주 바꾸는 설정 ===== */
 :root {
@@ -24,7 +24,7 @@
 html, body { height: 100%; overflow: hidden; }
 body {
   color: #fff;
-  font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Red Hat Display", "Helvetica Neue", Arial, sans-serif;
   font-weight: 300;
   background: #6f6258;
 }
@@ -107,8 +107,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: #fff; text-decoration: none;
   font-size: clamp(1.1rem, 2.2vw, 1.8rem); letter-spacing: 0.05em;
 }
-.about img { width: min(70%, 260px); max-height: 45vh; aspect-ratio: 4 / 5; object-fit: cover; }
-.about p { max-width: 34ch; line-height: 1.7; font-size: clamp(0.95rem, 1.2vw, 1.1rem); }
+.about img { width: min(60%, 240px); aspect-ratio: 1 / 1; max-height: none; object-fit: cover; object-position: left center; border-radius: 50%; }
+.about .statement { width: min(100%, 300px); text-align: left; }
+.about .artist-name { margin: 0.9em 0 0.8em; font-weight: 700; font-size: clamp(0.8rem, 0.95vw, 0.95rem); letter-spacing: 0.12em; text-transform: none; }
+.about p { text-wrap: pretty; max-width: none; line-height: 1.65; font-size: clamp(0.74rem, 0.88vw, 0.86rem); }
+.about p + p { margin-top: 0.8em; }
 
 /* 갤러리: 오른쪽에서 왼쪽으로 들어옴 */
 .gallery {
@@ -213,7 +216,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .info .meta { white-space: pre-wrap; }
 .info ul { margin-top: 14px; text-transform: lowercase; }
 .info li { margin-bottom: 3px; }
-.info { font-family: Manrope, "Helvetica Neue", Arial, sans-serif; } /* 날짜·크기·재료 폰트 */
+.info { font-family: "Red Hat Display", "Helvetica Neue", Arial, sans-serif; } /* 날짜·크기·재료 폰트 */
 /* 재료: 첫 글자 대문자, 앞에 작은 점 */
 .info ul { text-transform: none; }
 .info li { padding-left: 0; text-indent: 0; }
@@ -292,6 +295,26 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .layout.stack .main-shot, .layout.stack .detail { grid-column: auto; grid-row: auto; width: 100%; height: auto; aspect-ratio: auto; }
 
 .pair iframe.film { border: 0; }
+
+/* BACK 버튼: 컴퓨터에서는 왼쪽 목차 맨 위, 핸드폰은 작품 화면 위 (기존 자리) */
+#menu-back { display: none; }
+@media (min-width: 601px) {
+  .in-gallery #menu-back { display: block; position: absolute; bottom: 28px; left: 14px; z-index: 2; padding: 8px 0; font-size: 0.8rem; letter-spacing: 0.14em; }
+  .in-gallery .gallery header { display: none; }
+}
+
+/* 새 글씨 스타일: 그림자 없음, 작고 넓은 간격의 목차 */
+*, .content, .project { text-shadow: none !important; }
+.outline { filter: none; }
+.outline path { stroke-width: 1.4px; }
+.info h3 { filter: url(#outline-text); }
+.categories a { font-weight: 400; font-size: clamp(0.78rem, 1.05vw, 0.92rem); letter-spacing: 0.18em; opacity: 0.85; transition: opacity 250ms ease; }
+.categories { gap: clamp(12px, 3.2vh, 30px); }
+.in-gallery .categories a { font-size: 0.8rem; }
+.categories a:hover, .categories a.is-current { opacity: 1; }
+.categories a.is-current span { text-underline-offset: 7px; }
+.info { color: rgba(255,255,255,0.82); font-size: 0.78rem; line-height: 1.6; }
+.gallery header button { font-size: 0.8rem; letter-spacing: 0.14em; }
 </style>
 </head>
 <body>
@@ -314,8 +337,12 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
     <section class="panel" id="about-panel" aria-label="About Me" inert>
       <div class="sheet">
         <div class="content about">
-          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuMTgiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIzNzYiIGhlaWdodD0iNDc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNyIvPjx0ZXh0IHg9IjIwMCIgeT0iMjU1IiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+WW91ciBwb3J0cmFpdDwvdGV4dD48L3N2Zz4K" alt="Portrait of the artist">
-          <p>Hello, I’m [Your Name]. I’m an artist working across illustration, animation and mixed media. Replace this text with a short introduction about yourself and your work.</p>
+          <img src="images/about-portrait.jpg" alt="Pencil drawing of many self-portraits">
+          <div class="statement">
+            <h3 class="artist-name">Lina Nayeong Kang</h3>
+            <p>I was born in Korea, and I moved to North Vancouver in 2020. When I moved to Canada, I faced significant difficulties communicating with people due to language and cultural differences. Although I felt lonely and anxious because I was not confident in English, I overcame these feelings by&nbsp;expressing&nbsp;them&nbsp;through&nbsp;art.</p>
+            <p>I explore my personal experiences and emotions through various multimedia practices, including experimental film, acrylic painting, India ink, interactive art, and installations. By experimenting with different materials and forms of expression, I transform my personal stories into artworks that allow me to communicate with audiences beyond language. Through my work, I aim to create connections between my personal experiences and the viewers' own perspectives, encouraging them to interpret, interact with, and find their own meaning&nbsp;in&nbsp;each&nbsp;piece.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -323,6 +350,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
     <!-- PORTFOLIO 패널: 카테고리 이름은 works.js의 이름과 같아야 합니다 -->
     <nav class="panel" id="portfolio-panel" aria-label="Portfolio categories" inert>
       <div class="sheet">
+        <button id="menu-back" type="button">BACK</button>
         <ul class="content categories">
           <li><a href="#"><span>PROCEDURE OF PROCESS</span></a></li>
           <li><a href="#"><span>THE ACT OF SELF</span></a></li>
@@ -337,7 +365,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
     <!-- 작품 갤러리: 내용은 works.js에서 바꾸세요 -->
     <section class="gallery" id="gallery" aria-labelledby="gallery-title" inert>
       <header>
-        <button id="gallery-back">← Back</button>
+        <button id="gallery-back">BACK</button>
       </header>
       <h2 id="gallery-title"></h2>
       <div class="works" id="works"></div>
@@ -357,6 +385,7 @@ const BACKGROUNDS = [
   'images/flower-girl.jpg',
   'images/installation.mp4',
   'images/background-installation-hd.jpg',
+  'images/background-materials.jpg',
 ];
 
 const PHOTO_SECONDS = 3; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
@@ -587,7 +616,7 @@ function layout() {
       }
     }
     s.panel.style.width = `${fullW}px`;
-    // 닫혀 있을 때는 제목과 같은 거리만큼 밀려 있어, 한 덩어리로 움직임
+        // 닫혀 있을 때는 제목과 같은 거리만큼 밀려 있어, 한 덩어리로 움직임
     s.panel.style.transform = `translateX(${panelX + (isOpen ? 0 : home - target)}px)`;
   }
   divider.style.transform = `translate(calc(-50% + ${dividerShift}px), -50%)`;
@@ -742,8 +771,8 @@ function buildYoutube(project) {
   frame.title = `${project.title}, video`;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  const enlarge = make('button', 'Enlarge ⤢', 'enlarge');
-  const back = make('button', '← Back', 'film-back');
+  const enlarge = make('button', 'ENLARGE ⤢', 'enlarge');
+  const back = make('button', 'BACK', 'film-back');
   enlarge.type = back.type = 'button';
   const sync = () => box.classList.toggle('is-big', document.fullscreenElement === box || box.classList.contains('fake'));
   enlarge.addEventListener('click', () => {
@@ -851,6 +880,7 @@ links.forEach((a) => a.addEventListener('click', (e) => {
   showGallery(a.textContent.trim());
 }));
 document.getElementById('gallery-back').addEventListener('click', closeGallery);
+document.getElementById('menu-back').addEventListener('click', closeGallery);
 
 // 첫 로딩과 창 크기 변경 때는 애니메이션 없이 배치
 function snap() {
