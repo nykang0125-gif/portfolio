@@ -285,6 +285,10 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 
 /* 처음 들어오면 메인 사진이 스크롤 없이 한 장 다 보이고, 디테일은 스크롤해서 보기 (works.js의 heroFit) */
 .project.project-hero .layout.quad .main-shot { height: max(270px, calc(100vh - 340px)); width: auto; max-width: 100%; justify-self: start; object-fit: contain; }
+
+/* 사진을 전부 큰 사진으로, 세로로 하나씩 (works.js의 stack: true) */
+.layout.stack { grid-template-columns: 1fr; grid-template-rows: none; gap: 14px; }
+.layout.stack .main-shot, .layout.stack .detail { grid-column: auto; grid-row: auto; width: 100%; height: auto; aspect-ratio: auto; }
 </style>
 </head>
 <body>
@@ -482,7 +486,7 @@ const WORKS = {
   },
   'INTERPRETIVE INTENTIONS': {
     title: 'Once Upon Time...',
-    quad: true, // 큰 사진 아래에 디테일 사진
+    stack: true, // 사진 3장을 모두 큰 사진으로 세로로 하나씩
     narrow: 640, // 전체 폭(px). 숫자를 키우면 커지고 줄이면 작아져요
     year: '2026',
     size: '25" × 45" × 7.5"',
@@ -711,6 +715,7 @@ function buildProject(project) {
   const pair = !!project.before; // 사진 2장 + 아래 영상 형식
   const layout = pair ? buildPair(project) : make('div', '', 'layout');
   if (project.quad) layout.classList.add('quad');
+  if (project.stack) layout.classList.add('stack'); // 사진을 전부 같은 크기로 세로로 하나씩
   layout.style.setProperty('--rows', Math.max(1, (project.images || []).length - 1)); // 디테일 사진 개수
   (pair ? [] : project.images).forEach((src, i) => {
     const className = i === 0 ? 'main-shot' : 'detail';
