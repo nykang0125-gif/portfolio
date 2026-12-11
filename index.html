@@ -476,15 +476,17 @@ const WORKS = {
     year: '2026',
     size: 'N/A',
     videoSize: '1920 × 1080 pixels',
-    materials: ['Twig', 'Thread', 'Wooden board', 'Screwdriver', 'Stone'],
+    materials: ['Twig', 'Thread', 'Wooden board', 'Screwdriver', 'Stone', 'Rock falling sound track'],
     before: 'images/Go for it before.jpg',
     after: 'images/Go for it after.jpg',
+    sound: 'images/go-for-it-sound-short.mp3', // 페이지에 들어가면 소리가 나옴 (켜고 끄기 버튼, 영상을 재생하면 멈춤)
+    soundLoop: true, // 소리가 끝나면 처음부터 다시
     videoYoutube: 'nOvtcxE3dPU', // 유튜브 영상 (자동재생 없음, 눌러서 재생)
   },
   'THE NON-SELF': {
     title: 'Alter Ego',
     year: '2026',
-    size: 'N/A',
+    size: '80.5" × 54.3"',
     materials: [
       'Coloured pencil on watercolour paper',
       'Personal accessories',
@@ -496,14 +498,14 @@ const WORKS = {
       'Scarves',
       'Clothing',
     ],
-    images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
+    images: ['images/alter-ego-main-new.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
   'INTERPRETIVE INTENTIONS': {
     title: 'Once Upon Time...',
     stack: true, // 사진 3장을 모두 큰 사진으로 세로로 하나씩
     narrow: 640, // 전체 폭(px). 숫자를 키우면 커지고 줄이면 작아져요
     year: '2026',
-    size: '25" × 45" × 7.5"',
+    size: '45" × 7.5" × 25"',
     materials: ['Illustration board', 'India ink', 'Watercolour', 'Colour pencil', 'Acrylic paint'],
     images: [
       'images/interpretive-intentions-main.jpg',
@@ -658,6 +660,19 @@ function buildPair(project) {
     frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    // 영상이 재생되기 시작하면 이 작품의 소리는 멈춤 (유튜브가 보내는 재생 상태 신호를 받음)
+    frame.addEventListener('load', () => {
+      try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+    });
+    const onMessage = (e) => {
+      if (!frame.isConnected) { window.removeEventListener('message', onMessage); return; }
+      if (e.source !== frame.contentWindow) return;
+      let data = e.data;
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (err) { return; } }
+      const state = data && (data.event === 'onStateChange' ? data.info : data.info && data.info.playerState);
+      if (state === 1 && sound) sound.pause();
+    };
+    window.addEventListener('message', onMessage);
     layout.append(frame);
     return layout;
   }
@@ -697,6 +712,7 @@ function stopFilm() {
 function buildSoundButton(project) {
   const audio = new Audio(project.sound);
   audio.preload = 'auto';
+  audio.loop = !!project.soundLoop; // 끝나면 처음부터 다시
   sound = audio;
   const button = make('button', '', 'sound');
   button.type = 'button';
