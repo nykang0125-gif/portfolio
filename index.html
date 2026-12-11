@@ -69,9 +69,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   width: 1px; height: clamp(56px, 10vh, 100px);
   background: rgba(255, 255, 255, 0.75);
   transform: translate(-50%, -50%);
-  transition: opacity 500ms ease;
+  /* 제목과 같이 밀려가고, 다른 제목과 겹치기 전에 먼저 사라짐 */
+  transition: transform var(--duration) var(--ease), opacity 400ms ease;
 }
-.has-selection .divider { opacity: 0; }
+.is-opened .divider { opacity: 0; } /* 제목과 같이 밀려가면서 사라짐 */
 
 /* 패널: 항상 전체 높이, 가로로만 슬라이드 */
 .panel {
@@ -353,17 +354,17 @@ const BACKGROUNDS = [
   'images/dream.mp4',
   'images/flower-girl.jpg',
   'images/installation.mp4',
-  'images/background-installation.jpg',
+  'images/background-installation-hd.jpg',
 ];
 
-const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
+const PHOTO_SECONDS = 3; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
 </script>
   <script>
 // 배경 사진과 영상을 부드럽게 번갈아 보여주기 (보통 고칠 필요 없음)
 (() => {
   const box = document.querySelector('.background');
   const list = [...BACKGROUNDS];
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = false; // 휴대폰의 '동작 줄이기' 설정이 켜져 있어도 배경은 계속 바뀌게 함
   let index = 0;
   let current = null;
   const FADE_BEFORE_END = 1.6; // 영상이 끝나기 몇 초 전부터 넘어갈지
@@ -399,12 +400,23 @@ const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까
     });
     if (isVideo) {
       el.muted = true;       // 자동 재생은 소리 없이만 가능
+      el.setAttribute('muted', ''); el.setAttribute('playsinline', ''); // 아이폰용
+      el.preload = 'auto';
       el.playsInline = true;
+      // 휴대폰에서 영상이 4초 안에 안 열리면 멈추지 말고 다음 배경으로 넘어감
+      const giveUp = setTimeout(() => {
+        if (el.classList.contains('is-visible')) return;
+        el.remove();
+        if (list.length > 1) { done = true; index = (index + 1) % list.length; show(); }
+      }, 4000);
+      el.addEventListener('loadeddata', () => clearTimeout(giveUp), { once: true });
       el.loop = list.length === 1;
       el.addEventListener('loadeddata', () => {
         reveal();
         // 자동 재생이 막히면 사진처럼 잠시 보여주고 넘어감
         el.play().catch(() => { timer = setTimeout(next, PHOTO_SECONDS * 1000); });
+        // 재생이 시작됐다고 해놓고 화면이 멈춰 있으면(저전력 모드 등) 넘어감
+        setTimeout(() => { if (el.currentTime === 0) next(); }, 2500);
       }, { once: true });
       // 영상이 끝나기 전에 다음 배경을 겹쳐서, 멈춘 화면 없이 넘어감
       el.addEventListener('timeupdate', () => {
@@ -518,6 +530,7 @@ const WORKS = {
 const ENLARGE_TIME = 450; // 제목이 커진 뒤 움직이기 시작할 때까지(ms)
 
 const stage = document.getElementById('stage');
+const divider = document.querySelector('.divider');
 const sections = {
   about: { title: document.getElementById('about-title'), panel: document.getElementById('about-panel'), side: -1 },
   portfolio: { title: document.getElementById('portfolio-title'), panel: document.getElementById('portfolio-panel'), side: 1 },
@@ -536,6 +549,7 @@ function layout() {
   const mobile = W <= 600;
   const spacing = mobile ? 22 : Math.min(72, W * 0.05); // 제목과 가운데 선 사이
 
+  let dividerShift = 0; // 가운데 표시(느낌표)도 제목과 같이 밀리게
   for (const [name, s] of Object.entries(sections)) {
     const w = s.title.offsetWidth;
     const home = W / 2 + s.side * (spacing + w / 2); // 제목 중심의 처음 위치
@@ -555,12 +569,14 @@ function layout() {
     const isOpen = opened && active === name;
     const x = isOpen ? target : home;
     s.title.style.transform = `translate(${x - w / 2}px, -50%)`;
+    if (isOpen) dividerShift = x - home;
     // 갤러리가 열리면 제목은 왼쪽 밖으로, 메뉴는 왼쪽 끝으로 (모바일은 화면 밖으로)
     if (name === 'portfolio') {
       const menuW = mobile ? 0 : 270;
       gallery.style.left = `${menuW}px`;
       if (category) {
         s.title.style.transform = `translate(${-w - 80}px, -50%)`;
+        dividerShift = (-w / 2 - 80) - home; // 제목과 같은 만큼 왼쪽으로
         s.panel.style.width = `${mobile ? fullW : menuW}px`;
         s.panel.style.transform = `translateX(${mobile ? -fullW : 0}px)`;
         continue;
@@ -570,10 +586,12 @@ function layout() {
     // 닫혀 있을 때는 제목과 같은 거리만큼 밀려 있어, 한 덩어리로 움직임
     s.panel.style.transform = `translateX(${panelX + (isOpen ? 0 : home - target)}px)`;
   }
+  divider.style.transform = `translate(calc(-50% + ${dividerShift}px), -50%)`;
 }
 
 function render() {
   stage.classList.toggle('has-selection', !!active);
+  stage.classList.toggle('is-opened', opened);
   for (const [name, s] of Object.entries(sections)) {
     const selected = active === name;
     s.title.classList.toggle('is-picked', selected);
