@@ -215,8 +215,8 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .info { font-family: Manrope, "Helvetica Neue", Arial, sans-serif; } /* 날짜·크기·재료 폰트 */
 /* 재료: 첫 글자 대문자, 앞에 작은 점 */
 .info ul { text-transform: none; }
-.info li { padding-left: 1em; text-indent: -1em; }
-.info li::before { content: "·"; display: inline-block; width: 1em; text-indent: 0; font-weight: 800; }
+.info li { padding-left: 0; text-indent: 0; }
+.info li::before { content: none; } /* 재료 앞의 점 없앰 (다시 넣으려면 content: "·"; 로) */
 /* 작품 제목: 속이 빈 외곽선 글자 (index.html의 outline-text 필터 사용) */
 .info h3 { width: fit-content; max-width: 100%; color: #fff; text-shadow: none; font-size: 2rem; filter: url(#outline-text) drop-shadow(0 1px 6px rgba(40, 25, 15, 0.6)); }
 .slide.slide[src$="installation.mp4"] { filter: brightness(0.65); } /* 흰 벽 영상 밝기 */
@@ -349,6 +349,7 @@ const BACKGROUNDS = [
   'images/dream.mp4',
   'images/flower-girl.jpg',
   'images/installation.mp4',
+  'images/background-installation.jpg',
 ];
 
 const PHOTO_SECONDS = 5; // 사진 한 장이 보이는 시간. 영상은 끝까지 재생됩니다.
@@ -479,7 +480,19 @@ const WORKS = {
     ],
     images: ['images/alter-ego-1.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
-  'INTERPRETIVE INTENTIONS': blank(),
+  'INTERPRETIVE INTENTIONS': {
+    title: 'Once Upon Time...',
+    quad: true, // 큰 사진 아래에 디테일 사진
+    narrow: 640, // 전체 폭(px). 숫자를 키우면 커지고 줄이면 작아져요
+    year: '2026',
+    size: '25" × 45" × 7.5"',
+    materials: ['Illustration board', 'India ink', 'Watercolour', 'Colour pencil', 'Acrylic paint'],
+    images: [
+      'images/interpretive-intentions-main.jpg',
+      'images/interpretive-intentions-detail-1.jpg',
+      'images/interpretive-intentions-detail-2.jpg',
+    ],
+  },
   'NEW MATERIALISM': {
     title: 'Distance Between',
     quad: true, // THE ACT OF SELF와 같은 배치: 큰 사진 + 아래 디테일 4장
