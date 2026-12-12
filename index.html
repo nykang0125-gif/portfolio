@@ -331,10 +331,11 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 @media (hover: none) { .title.is-picked path { fill: #fff; } }
 /* 폰: 목차를 눌러 커져도 화면 옆에 닿지 않게 */
 @media (max-width: 600px) {
-  .categories a { font-size: 0.8rem; letter-spacing: 0.12em; }
-  .in-gallery .categories a { font-size: 0.8rem; letter-spacing: 0.12em; }
-  .categories a:active span, .categories a:focus-visible span { transform: scale(1.06); }
-  .content { padding-inline: 24px; }
+  .categories a { font-size: min(0.66rem, 2.6vw); letter-spacing: 0.08em; white-space: nowrap; }
+  .categories a:active, .categories a:focus-visible { opacity: 1; }
+  .categories span { max-width: none; }
+  .categories a:active span, .categories a:focus-visible span { transform: scale(1.04); }
+  #portfolio-panel .content { padding-inline: 14px; }
 }
 </style>
 </head>
