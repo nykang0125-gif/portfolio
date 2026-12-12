@@ -315,6 +315,16 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .categories a.is-current span { text-underline-offset: 7px; }
 .info { color: rgba(255,255,255,0.82); font-size: 0.78rem; line-height: 1.6; }
 .gallery header button { font-size: 0.8rem; letter-spacing: 0.14em; }
+
+/* Go For It 영상: 누르면 재생/멈춤, 유튜브 로고 없음 */
+.pair .filmbox { grid-column: 1 / -1; margin-bottom: 0; }
+.filmbox.toggle .hit { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; background: transparent; cursor: pointer; }
+.filmbox.toggle .hit:hover { background: transparent; }
+.filmbox.toggle .cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.filmbox.toggle.is-started .cover { display: none; }
+.filmbox.toggle .play-icon { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); width: 64px; height: 64px; display: grid; place-items: center; padding-left: 4px; border: 1.5px solid #fff; border-radius: 50%; color: #fff; font-size: 1.4rem; background: rgba(0, 0, 0, 0.25); pointer-events: none; transition: opacity 200ms ease; }
+.filmbox.toggle.is-playing .play-icon { opacity: 0; }
+.filmbox.toggle:hover.is-playing .play-icon { opacity: 0; }
 </style>
 </head>
 <body>
@@ -339,7 +349,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
         <div class="content about">
           <img src="images/about-portrait.jpg" alt="Pencil drawing of many self-portraits">
           <div class="statement">
-            <h3 class="artist-name">Lina Nayeong Kang</h3>
+            <h3 class="artist-name">Nayeong Lina Kang</h3>
             <p>I was born in Korea, and I moved to North Vancouver in 2020. When I moved to Canada, I faced significant difficulties communicating with people due to language and cultural differences. Although I felt lonely and anxious because I was not confident in English, I overcame these feelings by&nbsp;expressing&nbsp;them&nbsp;through&nbsp;art.</p>
             <p>I explore my personal experiences and emotions through various multimedia practices, including experimental film, acrylic painting, India ink, interactive art, and installations. By experimenting with different materials and forms of expression, I transform my personal stories into artworks that allow me to communicate with audiences beyond language. Through my work, I aim to create connections between my personal experiences and the viewers' own perspectives, encouraging them to interpret, interact with, and find their own meaning&nbsp;in&nbsp;each&nbsp;piece.</p>
           </div>
@@ -516,17 +526,7 @@ const WORKS = {
     title: 'Alter Ego',
     year: '2026',
     size: '80.5" × 54.3"',
-    materials: [
-      'Coloured pencil on watercolour paper',
-      'Personal accessories',
-      'Hair accessories',
-      'Cosmetics',
-      'Headphones',
-      'Electronic accessories',
-      'Food packaging',
-      'Scarves',
-      'Clothing',
-    ],
+    materials: ['Colour pencil', 'Watercolour paper', 'Mixed media (personal accessories)'],
     images: ['images/alter-ego-main-new.jpg', 'images/alter-ego-2.jpg', 'images/alter-ego-3.jpg', 'images/alter-ego-4.jpg'],
   },
   'INTERPRETIVE INTENTIONS': {
@@ -550,7 +550,7 @@ const WORKS = {
     size: 'N/A',
     materials: ['Photocards', 'Printed paper', 'Thread', 'Beads', 'Character figures', 'Dolls', 'Letter', 'Wallet'],
     images: [
-      'images/new-materialism-main%20(1).jpg',
+      'images/new-materialism-main.jpg',
       'images/new-materialism-detail-1.jpg',
       'images/new-materialism-detail-2.jpg',
       'images/new-materialism-detail-3.jpg',
@@ -681,28 +681,7 @@ function buildPair(project) {
     layout.append(withFallback(img, 'shot'));
   });
   if (project.videoYoutube) {
-    // 유튜브 영상: 자동재생 없이, 눌러서 재생 (유튜브 기본 조절 버튼 그대로)
-    const frame = make('iframe', '', 'film');
-    const id = project.videoYoutube;
-    frame.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&enablejsapi=1${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
-    frame.title = `${project.title}, video`;
-    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    // 영상이 재생되기 시작하면 이 작품의 소리는 멈춤 (유튜브가 보내는 재생 상태 신호를 받음)
-    frame.addEventListener('load', () => {
-      try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
-    });
-    const onMessage = (e) => {
-      if (!frame.isConnected) { window.removeEventListener('message', onMessage); return; }
-      if (e.source !== frame.contentWindow) return;
-      let data = e.data;
-      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (err) { return; } }
-      const state = data && (data.event === 'onStateChange' ? data.info : data.info && data.info.playerState);
-      if (state === 1 && sound) sound.pause();
-    };
-    window.addEventListener('message', onMessage);
-    layout.append(frame);
+    layout.append(buildYoutubeToggle(project));
     return layout;
   }
   const video = make('video', '', 'film');
@@ -785,6 +764,71 @@ function buildYoutube(project) {
   });
   document.addEventListener('fullscreenchange', sync);
   box.append(frame, enlarge, back);
+  return box;
+}
+
+// 유튜브 영상(눌러서 재생/멈춤): 유튜브 로고·조절 막대 없이, 영상을 누를 때마다 재생 ↔ 멈춤, ENLARGE / BACK 버튼
+function buildYoutubeToggle(project) {
+  const box = make('div', '', 'filmbox toggle');
+  const ratio = project.videoRatio || '16 / 9';
+  box.style.aspectRatio = ratio;
+  box.style.setProperty('--r', ratio);
+  const id = project.videoYoutube;
+  const frame = make('iframe');
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
+  frame.title = `${project.title}, video`;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const cmd = (func) => { try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*'); } catch (e) {} };
+
+  // 처음에는 영상 대신 표지 사진 + 재생 표시 (유튜브 빨간 버튼이 안 보이게)
+  const cover = make('img', '', 'cover');
+  cover.alt = '';
+  cover.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+  cover.addEventListener('error', () => cover.remove(), { once: true });
+  const hit = make('button', '', 'hit');
+  hit.type = 'button';
+  hit.setAttribute('aria-label', 'Play / pause video');
+  const icon = make('span', '▶', 'play-icon');
+
+  let playing = false;
+  let started = false;
+  const show = () => { box.classList.toggle('is-playing', playing); box.classList.toggle('is-started', started); };
+  hit.addEventListener('click', () => {
+    if (playing) { cmd('pauseVideo'); playing = false; }
+    else { cmd('playVideo'); playing = true; started = true; if (sound) sound.pause(); }
+    show();
+  });
+
+  frame.addEventListener('load', () => {
+    try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+  });
+  const onMessage = (e) => {
+    if (!frame.isConnected) { window.removeEventListener('message', onMessage); return; }
+    if (e.source !== frame.contentWindow) return;
+    let data = e.data;
+    if (typeof data === 'string') { try { data = JSON.parse(data); } catch (err) { return; } }
+    const state = data && (data.event === 'onStateChange' ? data.info : data.info && data.info.playerState);
+    if (state === 1) { playing = true; started = true; if (sound) sound.pause(); show(); }
+    else if (state === 2 || state === 0) { playing = false; show(); }
+  };
+  window.addEventListener('message', onMessage);
+
+  const enlarge = make('button', 'ENLARGE ⤢', 'enlarge');
+  const back = make('button', 'BACK', 'film-back');
+  enlarge.type = back.type = 'button';
+  const sync = () => box.classList.toggle('is-big', document.fullscreenElement === box || box.classList.contains('fake'));
+  enlarge.addEventListener('click', () => {
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => { box.classList.add('fake'); sync(); });
+    else { box.classList.add('fake'); sync(); }
+  });
+  back.addEventListener('click', () => {
+    box.classList.remove('fake');
+    if (document.fullscreenElement === box) document.exitFullscreen(); else sync();
+  });
+  document.addEventListener('fullscreenchange', sync);
+  box.append(frame, cover, hit, icon, enlarge, back);
+  show();
   return box;
 }
 
