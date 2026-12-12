@@ -308,7 +308,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .outline { filter: none; }
 .outline path { stroke-width: 1.4px; }
 .info h3 { filter: url(#outline-text); }
-.categories a { font-weight: 400; font-size: clamp(0.78rem, 1.05vw, 0.92rem); letter-spacing: 0.18em; opacity: 0.85; transition: opacity 250ms ease; }
+.categories a { font-weight: 400; font-size: clamp(0.86rem, 1.2vw, 1.03rem); letter-spacing: 0.18em; opacity: 0.85; transition: opacity 250ms ease; }
 .categories { gap: clamp(12px, 3.2vh, 30px); }
 .in-gallery .categories a { font-size: 0.8rem; }
 .categories a:hover, .categories a.is-current { opacity: 1; }
@@ -583,6 +583,16 @@ const gallery = document.getElementById('gallery');
 const links = document.querySelectorAll('.categories a');
 
 // 화면 크기에 맞춰 제목과 패널 위치 계산
+// 왼쪽 목차 폭: 가장 긴 항목(마우스를 올려 커졌을 때까지) + 양옆 여백, 최소 270px
+function menuWidth() {
+  const had = stage.classList.contains('in-gallery');
+  stage.classList.add('in-gallery'); // 작품 화면일 때의 글자 크기로 재기
+  let widest = 0;
+  document.querySelectorAll('#portfolio-panel .categories span').forEach((span) => { widest = Math.max(widest, span.offsetWidth); });
+  if (!had) stage.classList.remove('in-gallery');
+  return Math.max(270, Math.ceil(14 + widest * 1.18 + 24));
+}
+
 function layout() {
   const W = stage.clientWidth;
   const mobile = W <= 600;
@@ -611,7 +621,7 @@ function layout() {
     if (isOpen) dividerShift = x - home;
     // 갤러리가 열리면 제목은 왼쪽 밖으로, 메뉴는 왼쪽 끝으로 (모바일은 화면 밖으로)
     if (name === 'portfolio') {
-      const menuW = mobile ? 0 : 270;
+      const menuW = mobile ? 0 : menuWidth(); // 목차 글자가 가장자리에 닿지 않게, 가장 긴 글자에 맞춰 폭을 정함
       gallery.style.left = `${menuW}px`;
       if (category) {
         s.title.style.transform = `translate(${-w - 80}px, -50%)`;
