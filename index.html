@@ -183,9 +183,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .gallery header { margin-bottom: 8px; }
 .gallery header button { font-size: 0.85rem; }
 .gallery { padding-top: 14px; }
-@media (max-width: 600px) {
-  .gallery h2 { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: 0.85rem; margin: 4px 0 14px; }
-}
+/* 폰에서도 카테고리 이름(목차)은 숨기고 작품 제목만 보이게 */
 .layout .placeholder { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
 .layout .detail.placeholder { aspect-ratio: 8 / 5; }
 @media (min-width: 900px) {
@@ -328,6 +326,16 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 
 /* 폭을 줄인 작품(narrow)은 화면이 좁아지거나 확대돼도 양옆(목차·화면 끝)에 붙지 않게 여백을 더 줌 */
 .gallery:has(.project-narrow) { padding-inline: clamp(28px, 6vw, 72px); }
+
+/* 폰: 눌러서 열린 제목은 채워진 상태로 */
+@media (hover: none) { .title.is-picked path { fill: #fff; } }
+/* 폰: 목차를 눌러 커져도 화면 옆에 닿지 않게 */
+@media (max-width: 600px) {
+  .categories a { font-size: 0.8rem; letter-spacing: 0.12em; }
+  .in-gallery .categories a { font-size: 0.8rem; letter-spacing: 0.12em; }
+  .categories a:active span, .categories a:focus-visible span { transform: scale(1.06); }
+  .content { padding-inline: 24px; }
+}
 </style>
 </head>
 <body>
