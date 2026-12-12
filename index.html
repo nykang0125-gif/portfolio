@@ -520,6 +520,9 @@ const WORKS = {
     after: 'images/Go for it after.jpg',
     sound: 'images/go-for-it-sound-short.mp3', // 페이지에 들어가면 소리가 나옴 (켜고 끄기 버튼, 영상을 재생하면 멈춤)
     soundLoop: true, // 소리가 끝나면 처음부터 다시
+    soundResumeAt: 5.3,        // 영상을 멈춘 뒤 소리가 돌아올 때 시작하는 위치(초): 거의 무음인 구간 (5.3~8초, 약 2.7초 무음)
+    soundResumeVolume: 0.3,  // 그때의 처음 볼륨 (0~1)
+    soundRampSeconds: 18,    // 몇 초에 걸쳐 원래 크기로 커지는지
     videoYoutube: 'nOvtcxE3dPU', // 유튜브 영상 (자동재생 없음, 눌러서 재생)
   },
   'THE NON-SELF': {
@@ -800,7 +803,29 @@ function buildYoutubeToggle(project) {
   // 영상을 켜면 배경 소리(♪)는 멈추고, 영상을 멈추면 다시 나옴 (영상 전에 소리가 켜져 있었을 때만)
   let soundWasOn = false;
   const pauseSoundForVideo = () => { if (sound && !sound.paused) { soundWasOn = true; sound.pause(); } };
-  const resumeSound = () => { if (soundWasOn && sound) { soundWasOn = false; sound.play().catch(() => {}); } };
+  // 영상을 멈춰서 소리가 다시 돌아올 때: 작은 소리의 '넣는 소리'부터 시작해서, 점점 커지며 돌 떨어지는 소리로
+  let rampTimer = null;
+  const stopRamp = () => { if (rampTimer) { clearInterval(rampTimer); rampTimer = null; } };
+  const resumeSound = () => {
+    if (!soundWasOn || !sound) return;
+    soundWasOn = false;
+    const audio = sound;
+    stopRamp();
+    const from = project.soundResumeAt || 0;
+    const v0 = project.soundResumeVolume == null ? 1 : project.soundResumeVolume;
+    const secs = project.soundRampSeconds || 0;
+    try { audio.currentTime = from; } catch (e) {}
+    audio.volume = secs ? v0 : 1;
+    audio.play().catch(() => {});
+    if (secs) {
+      const t0 = Date.now();
+      rampTimer = setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / (secs * 1000));
+        audio.volume = v0 + (1 - v0) * k;
+        if (k >= 1 || audio.paused) { audio.volume = 1; stopRamp(); }
+      }, 100);
+    }
+  };
   const show = () => { box.classList.toggle('is-playing', playing); box.classList.toggle('is-started', started); };
   hit.addEventListener('click', () => {
     if (playing) { cmd('pauseVideo'); playing = false; resumeSound(); }
