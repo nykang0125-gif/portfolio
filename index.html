@@ -720,6 +720,16 @@ function stopFilm() {
     setTimeout(() => { if (frame.isConnected) frame.src = 'about:blank'; }, 1000);
   });
 }
+// 사이트를 나가거나(다른 탭·창으로 이동, 화면 끄기, 닫기) 영상과 소리가 계속 나오지 않게 멈춤
+function pauseEverything() {
+  if (sound) sound.pause();
+  document.querySelectorAll('#works iframe').forEach((frame) => {
+    try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*'); } catch (e) {}
+  });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseEverything(); });
+window.addEventListener('pagehide', pauseEverything);
+
 function buildSoundButton(project) {
   const audio = new Audio(project.sound);
   audio.preload = 'auto';
@@ -843,7 +853,7 @@ function buildYoutubeToggle(project) {
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (err) { return; } }
     const state = data && (data.event === 'onStateChange' ? data.info : data.info && data.info.playerState);
     if (state === 1) { playing = true; started = true; pauseSoundForVideo(); show(); }
-    else if (state === 2 || state === 0) { playing = false; resumeSound(); show(); }
+    else if (state === 2 || state === 0) { playing = false; if (!document.hidden) resumeSound(); show(); }
     else if (state === -1 || state === 5) { playing = false; show(); } // 아직 시작 전 (자동 재생이 막힌 경우)
   };
   window.addEventListener('message', onMessage);
