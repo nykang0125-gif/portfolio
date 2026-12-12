@@ -325,6 +325,9 @@ button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset:
 .filmbox.toggle .play-icon { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); width: 64px; height: 64px; display: grid; place-items: center; padding-left: 4px; border: 1.5px solid #fff; border-radius: 50%; color: #fff; font-size: 1.4rem; background: rgba(0, 0, 0, 0.25); pointer-events: none; transition: opacity 200ms ease; }
 .filmbox.toggle.is-playing .play-icon { opacity: 0; }
 .filmbox.toggle:hover.is-playing .play-icon { opacity: 0; }
+
+/* 폭을 줄인 작품(narrow)은 화면이 좁아지거나 확대돼도 양옆(목차·화면 끝)에 붙지 않게 여백을 더 줌 */
+.gallery:has(.project-narrow) { padding-inline: clamp(28px, 6vw, 72px); }
 </style>
 </head>
 <body>
